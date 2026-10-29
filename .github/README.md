@@ -73,7 +73,7 @@ Para instalar Arch desde la ISO, con todos los pasos y sus porqués, y para lo q
 │   ├── nvim/                  # Neovim (submódulo git)
 │   ├── ranger/rc.conf         # File manager TUI (solo los cambios sobre el default)
 │   ├── rofi/                  # Launcher y temas
-│   ├── systemd/user/          # kanata.service y adb.service
+│   ├── systemd/user/          # kanata.service, adb.service y claude-warmup.{service,timer}
 │   └── starship.toml          # Prompt de shell
 ├── .local/bin/                # hypr-generate-colors-wallpapers, joulescope, cel
 ├── .local/share/cel/          # Fuentes de cel (celular de pruebas por scrcpy); el binario touchgrab se compila en cada máquina

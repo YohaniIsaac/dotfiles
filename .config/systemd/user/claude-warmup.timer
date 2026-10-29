@@ -1,0 +1,18 @@
+[Unit]
+Description=Abre las ventanas de uso de 5 h de Claude (05:29, 10:30 y 15:31)
+
+[Timer]
+# La ventana de 5 h arranca con el primer mensaje y se reinicia 5 h después; el ancla se redondea (abierta
+# con un mensaje a las 09:23:21, se reinició a las 14:20:00). Tres pings encadenados, cada uno justo después
+# de que la ventana anterior se reinicia, dejan los reinicios cerca de las 10:30, 15:30 y 20:30 aunque no
+# uses Claude. Un ping que cae dentro de una ventana abierta no hace nada.
+OnCalendar=*-*-* 05:29:00
+OnCalendar=*-*-* 10:30:00
+OnCalendar=*-*-* 15:31:00
+# systemd puede retrasar un disparo hasta 1 min (AccuracySec por defecto): aquí importa el minuto.
+AccuracySec=1s
+# Un ping perdido (equipo apagado) no sirve tarde: abriría la ventana cuando ya estás empezando.
+Persistent=false
+
+[Install]
+WantedBy=timers.target
