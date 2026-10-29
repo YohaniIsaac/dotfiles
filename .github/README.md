@@ -75,7 +75,7 @@ Para instalar Arch desde la ISO, con todos los pasos y sus porqués, y para lo q
 │   ├── rofi/                  # Launcher y temas
 │   ├── systemd/user/          # kanata.service, adb.service y claude-warmup.{service,timer}
 │   └── starship.toml          # Prompt de shell
-├── .local/bin/                # hypr-generate-colors-wallpapers, joulescope, cel
+├── .local/bin/                # hypr-generate-colors-wallpapers, joulescope, cel, claude-warmup
 ├── .local/share/cel/          # Fuentes de cel (celular de pruebas por scrcpy); el binario touchgrab se compila en cada máquina
 ├── Pictures/wallpapers/       # Solo groot_1.jpg está en el repo; el resto se agrega a mano
 ├── .gitconfig, .gitignore, .gitignore_global, .minirc.dfl, .zshrc

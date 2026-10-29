@@ -4,14 +4,10 @@ Documentation=file://%h/.config/dotfiles/SERVICES.md
 
 [Service]
 Type=oneshot
-# Lo lanza claude-warmup.timer (05:29, 10:30 y 15:31). Manda un "ok" a Haiku sin herramientas, sin MCP y con
-# un system prompt de una línea: ~1 000 tokens de entrada por ping (medido el 2026-10-29) en vez de ~17 000
-# con la configuración normal. Si cae dentro de una ventana ya abierta no cambia nada.
-# - Desde ~/.cache, un directorio neutro sin config de proyecto.
-# - --no-session-persistence: no llena /resume de sesiones "ok".
-# - stream-json: deja en el journal el evento rate_limit_event con la hora en que se reinicia la ventana
-#   (ver SERVICES.md).
-WorkingDirectory=%h/.cache
-ExecStart=%h/.local/bin/claude --model haiku --no-session-persistence --disable-slash-commands --tools "" --strict-mcp-config --system-prompt "Reply with exactly: ok" -p "ok" --output-format stream-json --verbose
-# Sin red o sin sesión iniciada el ping se queda reintentando: que no se acumulen.
+# Lo lanza claude-warmup.timer (05:29, 10:30 y 15:31). El script manda un "ok" a Haiku (la línea de comandos
+# y el porqué de cada flag están en ~/.local/bin/claude-warmup), anota el resultado en
+# ~/.local/state/claude-warmup/history.log y, si falla, sale con código 1 y avisa con una notificación.
+# Un ping que cae dentro de una ventana ya abierta no cambia nada. El informe: `claude-warmup`.
+ExecStart=%h/.local/bin/claude-warmup run
+# El script se rinde solo a los 100 s; esto es la red de seguridad si se cuelga.
 TimeoutStartSec=120

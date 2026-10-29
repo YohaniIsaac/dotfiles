@@ -1,0 +1,331 @@
+#!/usr/bin/env python3
+"""claude-warmup: ping mínimo a Claude para abrir su ventana de uso de 5 h, con historial.
+
+  claude-warmup        informe: últimos disparos, ausencias y vencimiento del login
+  claude-warmup run    manda el ping y anota el resultado (lo lanza claude-warmup.timer)
+
+Cada ping deja una línea en ~/.local/state/claude-warmup/history.log. Si falla, sale con código 1
+(systemd marca la unidad como fallida) y avisa con una notificación de escritorio. Chocar con el límite
+de uso no es un fallo: la ventana ya está abierta.
+
+Para pruebas: CLAUDE_WARMUP_BIN (otro `claude`), CLAUDE_WARMUP_STATE (otra carpeta de estado),
+CLAUDE_WARMUP_TIMEOUT (segundos) y CLAUDE_WARMUP_NOTIFY=0 (sin notificaciones).
+"""
+import datetime as dt
+import fcntl
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import time
+
+HOME = os.path.expanduser("~")
+CLAUDE = os.environ.get("CLAUDE_WARMUP_BIN", os.path.join(HOME, ".local/bin/claude"))
+STATE = os.environ.get("CLAUDE_WARMUP_STATE") or os.path.join(
+    os.environ.get("XDG_STATE_HOME") or os.path.join(HOME, ".local/state"), "claude-warmup")
+HISTORY = os.path.join(STATE, "history.log")
+TIMEOUT = float(os.environ.get("CLAUDE_WARMUP_TIMEOUT", "100"))
+KEEP = 1000  # líneas que se conservan del historial
+
+# Haiku, sin herramientas ni MCP y con un system prompt de una línea: ~1 000 tokens de entrada por ping
+# (medido el 2026-10-29) en vez de ~17 000 con la configuración normal. --bare no sirve: no lee el login
+# de claude.ai. Se corre desde ~/.cache, un directorio neutro sin config de proyecto;
+# --no-session-persistence evita llenar /resume de sesiones "ok"; stream-json trae el evento
+# rate_limit_event con la hora en que se reinicia la ventana.
+CMD = [CLAUDE, "--model", "haiku", "--no-session-persistence", "--disable-slash-commands",
+       "--tools", "", "--strict-mcp-config", "--system-prompt", "Reply with exactly: ok",
+       "-p", "ok", "--output-format", "stream-json", "--verbose"]
+CWD = os.path.join(HOME, ".cache")
+
+LIMIT = re.compile(r"hit your .*limit|limit reached|usage limit", re.I)
+ENTRY = re.compile(r"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)  (\S+)\s+(.*)$")
+DAYS = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"]
+MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
+COLORS = {"green": "32", "red": "31", "yellow": "33", "dim": "2"}
+
+
+def when(epoch):
+    """Hora local corta: 'HH:MM' si es hoy; si no, 'lun 02-nov HH:MM'."""
+    t = dt.datetime.fromtimestamp(epoch)
+    if t.date() == dt.date.today():
+        return f"{t:%H:%M}"
+    return f"{DAYS[t.weekday()]} {t:%d}-{MONTHS[t.month - 1]} {t:%H:%M}"
+
+
+def window(windows, key, label):
+    w = (windows or {}).get(key) or {}
+    if not w.get("resetsAt"):
+        return f"{label}: sin dato"
+    used = w.get("utilization")
+    pct = f" ({round(used * 100)} %)" if isinstance(used, (int, float)) else ""
+    return f"{label} hasta {when(w['resetsAt'])}{pct}"
+
+
+def parse(out):
+    """Del stream-json saca el evento result, las ventanas de uso y el modelo."""
+    result, windows, model = None, {}, None
+    for line in out.splitlines():
+        if not line.startswith("{"):
+            continue
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            continue
+        kind = ev.get("type")
+        if kind == "result":
+            result = ev
+        elif kind == "rate_limit_event":
+            windows = (ev.get("rate_limit_info") or {}).get("unifiedWindows") or windows
+        elif kind == "system" and ev.get("subtype") == "init":
+            model = ev.get("model")
+    return result, windows, model
+
+
+def record(status, text):
+    os.makedirs(STATE, exist_ok=True)
+    text = " ".join(str(text).split())[:400]
+    line = f"{time.strftime('%Y-%m-%d %H:%M:%S')}  {status:<6}  {text}\n"
+    with open(os.path.join(STATE, ".lock"), "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        with open(HISTORY, "a", encoding="utf-8") as f:
+            f.write(line)
+        with open(HISTORY, encoding="utf-8") as f:
+            lines = f.readlines()
+        if len(lines) > KEEP * 1.5:
+            tmp = HISTORY + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                f.writelines(lines[-KEEP:])
+            os.replace(tmp, HISTORY)
+
+
+def notify(title, body):
+    if os.environ.get("CLAUDE_WARMUP_NOTIFY", "1") == "0" or not shutil.which("notify-send"):
+        return
+    env = dict(os.environ)
+    env.setdefault("DBUS_SESSION_BUS_ADDRESS", f"unix:path=/run/user/{os.getuid()}/bus")
+    try:
+        subprocess.run(["notify-send", "-a", "claude-warmup", "-i", "dialog-warning", title, body],
+                       env=env, timeout=5, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
+def finish(status, text, code, detail=""):
+    """Anota el resultado, lo imprime (va al journal) y, si falló, avisa y sale con error."""
+    record(status, text)
+    print(f"{status} · {text}", flush=True)
+    if detail:
+        print(detail[-1500:], file=sys.stderr, flush=True)
+    if status == "FALLÓ":
+        notify(f"claude-warmup falló ({time.strftime('%H:%M')})", f"{text}\nVer: claude-warmup")
+    sys.exit(code)
+
+
+_proc = None
+
+
+def run():
+    global _proc
+    start = time.monotonic()
+
+    def on_term(signum, frame):
+        if _proc and _proc.poll() is None:
+            os.killpg(_proc.pid, signal.SIGKILL)
+        finish("FALLÓ", "interrumpido por systemd antes de terminar", 1)
+
+    signal.signal(signal.SIGTERM, on_term)
+    try:
+        _proc = subprocess.Popen(CMD, cwd=CWD if os.path.isdir(CWD) else HOME, stdin=subprocess.DEVNULL,
+                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                                 errors="replace", start_new_session=True)
+    except OSError as err:
+        finish("FALLÓ", f"no se pudo lanzar {CLAUDE}: {err}", 1)
+    try:
+        out, err = _proc.communicate(timeout=TIMEOUT)
+    except subprocess.TimeoutExpired:
+        os.killpg(_proc.pid, signal.SIGKILL)
+        out, err = _proc.communicate()
+        finish("FALLÓ", f"sin respuesta en {TIMEOUT:.0f} s (¿sin red?)", 1, err.strip() or out.strip())
+    elapsed = time.monotonic() - start
+    result, windows, model = parse(out)
+    detail = err.strip() or out.strip()
+    if result is None:
+        tail = detail.splitlines()[-1] if detail else "sin salida"
+        finish("FALLÓ", f"sin evento result (salida {_proc.returncode}): {tail[:200]}", 1, detail)
+    msg = (result.get("result") or "").strip()
+    if result.get("is_error"):
+        if LIMIT.search(msg):
+            finish("LÍMITE", f"{msg} · el ping no hizo falta: la ventana ya está abierta", 0)
+        finish("FALLÓ", msg or "error sin texto", 1, detail)
+    if _proc.returncode != 0:
+        finish("FALLÓ", f"salida {_proc.returncode} sin error en el resultado", 1, detail)
+    usage = result.get("usage") or {}
+    tokens = sum(usage.get(k, 0) for k in
+                 ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
+    finish("OK", " · ".join([window(windows, "five_hour", "ventana de 5 h"),
+                             window(windows, "seven_day", "semana"),
+                             model or "?", f"{tokens} tok", f"{elapsed:.1f} s"]), 0)
+
+
+# ---------------------------------------------------------------- informe
+
+def paint(text, color):
+    if not sys.stdout.isatty() or os.environ.get("NO_COLOR"):
+        return text
+    return f"\033[{COLORS[color]}m{text}\033[0m"
+
+
+def fit(text):
+    width = shutil.get_terminal_size((100, 24)).columns
+    return text if not sys.stdout.isatty() or len(text) < width else text[:width - 1] + "…"
+
+
+def sh(*args):
+    try:
+        return subprocess.run(args, capture_output=True, text=True, timeout=5).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def read_history():
+    rows = []
+    try:
+        with open(HISTORY, encoding="utf-8") as f:
+            for line in f:
+                m = ENTRY.match(line.rstrip("\n"))
+                if m:
+                    rows.append((dt.datetime.strptime(m[1], "%Y-%m-%d %H:%M:%S"), m[2], m[3]))
+    except OSError:
+        pass
+    return rows
+
+
+def schedule():
+    """Horas (h, m) del OnCalendar del timer, o None si no son del tipo '*-*-* HH:MM:SS'."""
+    props = sh("systemctl", "--user", "show", "claude-warmup.timer", "-p", "TimersCalendar")
+    times = []
+    for spec in re.findall(r"OnCalendar=(.*?) ;", props):
+        m = re.fullmatch(r"\*-\*-\* (\d\d):(\d\d):\d\d", spec.strip())
+        if not m:
+            return None
+        times.append((int(m[1]), int(m[2])))
+    return sorted(times) or None
+
+
+def login_expiry():
+    """Cuándo vence el login de claude.ai (epoch), leído sin tocar ningún token."""
+    cfg = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(HOME, ".claude")
+    try:
+        with open(os.path.join(cfg, ".credentials.json")) as f:
+            ms = json.load(f)["claudeAiOauth"].get("refreshTokenExpiresAt")
+        return ms / 1000 if ms else None
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def day_word(t, now):
+    delta = (t.date() - now.date()).days
+    return {0: "hoy", 1: "mañana", -1: "ayer"}.get(delta, f"{DAYS[t.weekday()]} {t:%d}-{MONTHS[t.month - 1]}")
+
+
+def report():
+    now = dt.datetime.now()
+    rows = read_history()
+    sched = schedule()
+    errors, warnings = [], []
+
+    enabled = sh("systemctl", "--user", "is-enabled", "claude-warmup.timer") or "?"
+    active = sh("systemctl", "--user", "is-active", "claude-warmup.timer") or "?"
+    if enabled != "enabled" or active != "active":
+        errors.append(f"el timer no está armado (enabled={enabled}, active={active}): "
+                      "systemctl --user enable --now claude-warmup.timer")
+    nxt = None
+    if sched:
+        due = sorted(dt.datetime.combine(now.date() + dt.timedelta(days=d), dt.time(h, m))
+                     for d in (0, 1) for h, m in sched)
+        nxt = next((t for t in due if t > now), None)
+    es = {"active": "activo", "inactive": "inactivo", "failed": "fallido", "enabled": "habilitado", "disabled": "deshabilitado"}
+    timer_line = f"Timer: {es.get(active, active)} y {es.get(enabled, enabled)}" + (f" · próximo disparo: {day_word(nxt, now)} {nxt:%H:%M}" if nxt else "")
+
+    # Disparos que debieron ocurrir en las últimas 30 h, contrastados con el historial. Los anteriores
+    # al primer registro no cuentan: no había con qué anotarlos.
+    checks = []
+    if sched and rows:
+        first = rows[0][0]
+        for back in (2, 1, 0):
+            day = now.date() - dt.timedelta(days=back)
+            for h, m in sched:
+                due = dt.datetime.combine(day, dt.time(h, m))
+                if not now - dt.timedelta(hours=30) <= due <= now - dt.timedelta(minutes=3):
+                    continue
+                if due < first - dt.timedelta(minutes=2):
+                    continue
+                hit = next((r for r in rows if due - dt.timedelta(minutes=2) <= r[0] <= due + dt.timedelta(minutes=20)), None)
+                if hit is None:
+                    checks.append((due, False, "FALTA   sin registro: equipo apagado, sesión cerrada o el timer no disparó"))
+                else:
+                    checks.append((due, hit[1] != "FALLÓ", f"{hit[1]:<6}  {hit[2]}"))
+    bad = [c for c in checks if not c[1]]
+    if bad:
+        errors.append(f"{len(bad)} de {len(checks)} disparos esperados no salieron bien")
+
+    exp = login_expiry()
+    login_line = None
+    if exp:
+        days = (exp - time.time()) / 86400
+        login_line = f"Login de Claude: vence {when(exp)} (en {days:.1f} días)" if days >= 0 else f"Login de Claude: VENCIDO ({when(exp)})"
+        if days < 0:
+            errors.append("el login de Claude venció: corre /login en una sesión de claude")
+        elif days < 3:
+            warnings.append(f"el login de Claude vence en {days:.1f} días: corre /login para renovarlo")
+
+    if errors:
+        head = paint("✘ Hay algo que revisar", "red")
+    elif warnings:
+        head = paint("⚠ Funciona, con avisos", "yellow")
+    elif checks:
+        head = paint(f"✔ Todo en orden: {len(checks)} de {len(checks)} disparos esperados salieron bien", "green")
+    else:
+        head = paint("✔ Sin fallos registrados (aún no hay disparos esperados que contrastar)", "green")
+    print(head)
+    for e in errors:
+        print(fit(f"  • {e}"))
+    for w in warnings:
+        print(fit(f"  • {w}"))
+    print()
+    print(timer_line)
+    if login_line:
+        print(login_line)
+    if checks:
+        print("\nDisparos esperados (últimas 30 h):")
+        for due, ok, txt in checks:
+            mark = paint("✔", "green") if ok else paint("✘", "red")
+            print(fit(f"  {mark} {day_word(due, now):<6} {due:%H:%M}  {txt}"))
+    print("\nÚltimos registros:")
+    if rows:
+        with open(HISTORY, encoding="utf-8") as f:
+            for line in f.readlines()[-8:]:
+                print(fit("  " + line.rstrip("\n")))
+    else:
+        print("  (ninguno todavía: el primer ping crea el historial)")
+    print(paint(f"\nHistorial completo: {HISTORY}", "dim"))
+    print(paint("Detalle de la última corrida: journalctl --user -u claude-warmup.service -n 20", "dim"))
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "status"
+    if cmd == "run":
+        run()
+    elif cmd in ("status", "report"):
+        report()
+    else:
+        print(__doc__)
+        sys.exit(0 if cmd in ("-h", "--help", "help") else 2)
+
+
+if __name__ == "__main__":
+    main()
