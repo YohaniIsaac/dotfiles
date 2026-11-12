@@ -32,6 +32,7 @@ El compositor y lo que gira a su alrededor: atajos, reposo, pantalla de bloqueo 
 | `init-workspaces.sh`, `workspace-nav.sh`, `toggle-main-monitors.sh`, `focus-within-monitor.sh`, `lib-monitors.sh` | Workspaces y foco independientes por monitor (`lib-monitors.sh` les dice qué bloque de workspaces tiene cada monitor) |
 | `keybindings.sh` | Muestra la lista de atajos (`Super + /`) |
 | `toggle-animations.sh` | Activa o desactiva las animaciones (`Super + Shift + A`) |
+| `toggle-immersive.sh` | Modo inmersivo del workspace: sin gaps, borde, redondeo ni barra (`Super + Shift + F`); sigue siendo mosaico y se puede redimensionar. Oculta la barra con `ags request immersive` |
 | `wlogout.sh` | El menú de salida, centrado en el monitor con foco |
 
 ## Atajos de teclado principales
@@ -57,6 +58,7 @@ El compositor y lo que gira a su alrededor: atajos, reposo, pantalla de bloqueo 
 | `Super + Q` | Cerrar ventana |
 | `Super + Shift + Q` | Matar el proceso de la ventana |
 | `Super + F` / `Super + M` | Pantalla completa / maximizar |
+| `Super + Shift + F` | Modo inmersivo del workspace (ventanas en mosaico sin gaps ni barra) |
 | `Super + T` | Alternar flotante |
 | `Super + Shift + T` | Todo el workspace flotante |
 | `Super + h/j/k/l` | Mover el foco (sin salir del monitor) |

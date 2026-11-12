@@ -8,6 +8,7 @@ import NetworkPopup from "./widget/NetworkPopup"
 import BottomBar   from "./widget/bars/BottomBar"
 import PopupBackdrop from "./widget/PopupBackdrop"
 import { openPopup } from "./widget/Popup"
+import { setImmersive } from "./widget/immersive"
 import Hyprland from "gi://AstalHyprland"
 
 app.start({
@@ -19,7 +20,9 @@ app.start({
       const connector = argv[2] ?? Hyprland.get_default()?.focused_monitor?.name
       return response(openPopup(argv[1], connector))
     }
-    response("uso: ags request popup <nombre> [monitor]")
+    // `ags request immersive [id…]`: workspaces (ids) en los que la barra se oculta; sin ids, ninguno.
+    if (argv[0] === "immersive") return response(setImmersive(argv.slice(1)))
+    response("uso: ags request popup <nombre> [monitor] | immersive [id…]")
   },
   main() {
     MediaPlayer()
