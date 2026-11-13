@@ -14,7 +14,7 @@ El compositor y lo que gira a su alrededor: atajos, reposo, pantalla de bloqueo 
 | `autostart.conf` | Lo que se lanza al iniciar sesión (`exec-once`): [la lista](../dotfiles/SERVICES.md#procesos-que-lanza-hyprland-no-son-servicios) |
 | `keybindings.conf` | Los atajos de teclado (abajo) |
 | `workspace.conf` | Los workspaces 1–30 repartidos entre los monitores según los roles de `host.conf` |
-| `window.conf`, `decoration.conf`, `layout.conf`, `animation.conf`, `windowrules.conf` | Bordes y espacios, decoración (esquinas, sombra y blur), layout (dwindle y master), animaciones y reglas de ventanas |
+| `window.conf`, `decoration.conf`, `layout.conf`, `animation.conf`, `windowrules.conf` | Bordes y espacios, decoración (esquinas, sombra, blur y atenuado de las ventanas sin foco), layout (dwindle y master), animaciones y reglas de ventanas (incluida la del color del borde en el modo inmersivo) |
 | `keyboard.conf`, `cursor.conf`, `environment.conf`, `misc.conf`, `custom.conf` | Teclado (`latam`), cursor, variables de entorno, opciones varias y ajustes propios |
 | `hypridle.conf` | Reposo (abajo) |
 | `hyprlock.conf`, `lock-fonts/` | Pantalla de bloqueo: [LOCKSCREEN.md](LOCKSCREEN.md) |
@@ -32,7 +32,7 @@ El compositor y lo que gira a su alrededor: atajos, reposo, pantalla de bloqueo 
 | `init-workspaces.sh`, `workspace-nav.sh`, `toggle-main-monitors.sh`, `focus-within-monitor.sh`, `lib-monitors.sh` | Workspaces y foco independientes por monitor (`lib-monitors.sh` les dice qué bloque de workspaces tiene cada monitor) |
 | `keybindings.sh` | Muestra la lista de atajos (`Super + /`) |
 | `toggle-animations.sh` | Activa o desactiva las animaciones (`Super + Shift + A`) |
-| `toggle-immersive.sh` | Modo inmersivo del workspace: sin gaps, borde, redondeo ni barra (`Super + Shift + F`); sigue siendo mosaico y se puede redimensionar. Oculta la barra con `ags request immersive` |
+| `toggle-immersive.sh` | Modo inmersivo del workspace (`Super + Shift + F`): sin gaps, sombras, esquinas redondeadas ni barra, con un borde de 1 px (`IMMERSIVE_BORDER`) que solo se ve en la ventana con foco (acento) y es negro en las demás; sigue siendo mosaico y se puede redimensionar. Etiqueta con `immersive` las ventanas del workspace y los colores salen de la regla `immersive-frame` de `windowrules.conf`. Oculta la barra con `ags request immersive`. `--reapply` lo rehace tras recargar Hyprland, que borra las reglas de workspace (y se recarga solo al guardar cualquier `.conf`) |
 | `wlogout.sh` | El menú de salida, centrado en el monitor con foco |
 
 ## Atajos de teclado principales
@@ -58,7 +58,7 @@ El compositor y lo que gira a su alrededor: atajos, reposo, pantalla de bloqueo 
 | `Super + Q` | Cerrar ventana |
 | `Super + Shift + Q` | Matar el proceso de la ventana |
 | `Super + F` / `Super + M` | Pantalla completa / maximizar |
-| `Super + Shift + F` | Modo inmersivo del workspace (ventanas en mosaico sin gaps ni barra) |
+| `Super + Shift + F` | Modo inmersivo del workspace (mosaico sin gaps ni barra; borde fino solo en la ventana con foco) |
 | `Super + T` | Alternar flotante |
 | `Super + Shift + T` | Todo el workspace flotante |
 | `Super + h/j/k/l` | Mover el foco (sin salir del monitor) |
