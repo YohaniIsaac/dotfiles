@@ -18,3 +18,8 @@ parse_packages "$PACKAGES" | yay -S --needed -
 # Matugen colors (from groot_1.jpg). Only creates what is missing.
 echo "==> Machine setup..."
 bash "$HOME/.config/hypr/scripts/machine-setup.sh"
+
+# gsettings (dconf) and default apps (mimeapps.list) live outside git. gsettings needs the user D-Bus
+# session: from a bare TTY the script only warns and skips it; run it again from Hyprland.
+echo "==> Desktop defaults..."
+bash "$HOME/.config/dotfiles/desktop-defaults.sh" || true

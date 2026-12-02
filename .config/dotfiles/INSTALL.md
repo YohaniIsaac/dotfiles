@@ -280,7 +280,7 @@ Instala los paquetes:
 bash ~/.config/dotfiles/install.sh
 ```
 
-Esto instala primero las fuentes (evita el prompt de proveedor `ttf-font`) y luego el resto de paquetes definidos en `packages.txt`, ignorando comentarios y líneas vacías.
+Esto instala primero las fuentes (evita el prompt de proveedor `ttf-font`) y luego el resto de paquetes definidos en `packages.txt`, ignorando comentarios y líneas vacías. Al final aplica los ajustes de escritorio que no van en git (`desktop-defaults.sh`: gsettings de Nautilus y del selector de archivos, modo oscuro, y qué abre las carpetas y las imágenes). Si lo corriste desde un TTY, sin sesión gráfica, se salta los gsettings: repítelo ya dentro de Hyprland con `bash ~/.config/dotfiles/desktop-defaults.sh`.
 
 ---
 

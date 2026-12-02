@@ -48,6 +48,7 @@ Siguiendo los pasos 18–25 de la [guía de instalación](INSTALL.md#post-instal
 | Wallpapers (~215 MB) | `rsync` de `~/Pictures/wallpapers/` (paso 23) |
 | Perfil de Brave | Brave Sync |
 | Navegador por defecto (los enlaces que abren Discord, Spotify o la terminal) | `xdg-settings set default-web-browser brave-browser.desktop`. `~/.config/mimeapps.list` no va a git: los programas lo reescriben (Brave, `xdg-settings`, el instalador de Claude Code) |
+| Ajustes de escritorio y apps por defecto: Nautilus con ocultos visibles, modo oscuro, selector de archivos GTK con ocultos, carpetas → Nautilus e imágenes → `image-open` | `bash ~/.config/dotfiles/desktop-defaults.sh` (lo corre `install.sh`; desde un TTY, repetirlo dentro de Hyprland). Viven en dconf y en `mimeapps.list`, que no van a git. Es idempotente y cuenta lo que cambia. No fija la vista de Nautilus (lista o cuadrícula): Nautilus la reescribe cuando se cambia con el botón de la barra |
 | Avatar de la pantalla de bloqueo | Copiar la foto como `~/.face` (sin ella se ve un icono) |
 | Fuentes Josefin Sans y Oxygen Mono (presets de la pantalla de bloqueo) | `~/.config/hypr/scripts/lock-font.sh install` (las baja de Google Fonts). Sin Josefin Sans el bloqueo usa `jetbrains` |
 | Ciudad del clima del bloqueo | Crear `~/.config/hypr/weather.conf` a mano (`LOCATION=…`, `COUNTRY=…`; ver [Pantalla de bloqueo](../hypr/LOCKSCREEN.md)). Es local, no está en git |
