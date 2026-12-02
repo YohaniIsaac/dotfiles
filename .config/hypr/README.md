@@ -46,7 +46,7 @@ El compositor y lo que gira a su alrededor: atajos, reposo, pantalla de bloqueo 
 | `Super + Enter` | Terminal (Kitty) |
 | `Super + D` | Lanzador (Rofi) |
 | `Super + B` | Brave |
-| `Super + E` | Explorador de archivos (Thunar) |
+| `Super + Y` | Yazi en un popup flotante centrado (regla `yazi-popup` en windowrules.conf) |
 | `Super + W` | Selector de wallpaper y colores |
 | `Super + V` | Historial del portapapeles |
 | `Ctrl + Tab` | Selector de ventanas (wofi) |

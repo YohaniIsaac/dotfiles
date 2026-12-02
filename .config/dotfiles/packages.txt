@@ -96,8 +96,17 @@ brave-bin
 discord
 spotify-launcher
 libreoffice-still
-thunar
-ranger
+kio-extras
+kdegraphics-thumbnailers
+ffmpegthumbs
+nautilus
+papers
+qt6-multimedia-ffmpeg
+yazi
+resvg
+7zip
+fd
+zoxide
 qalculate-gtk
 
 # --- Utilities ---

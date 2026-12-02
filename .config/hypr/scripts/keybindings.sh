@@ -5,7 +5,6 @@ CONFIG_DIR="$HOME/.config/hypr"
 declare -A VARS
 VARS[mainMod]="SUPER"
 VARS[terminal]="kitty"
-VARS[fileManager]="thunar"
 VARS[menu]="rofi"
 
 while IFS= read -r line; do
