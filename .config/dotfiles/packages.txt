@@ -96,12 +96,8 @@ brave-bin
 discord
 spotify-launcher
 libreoffice-still
-kio-extras
-kdegraphics-thumbnailers
-ffmpegthumbs
 nautilus
 papers
-qt6-multimedia-ffmpeg
 yazi
 resvg
 7zip
