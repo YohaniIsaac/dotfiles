@@ -137,3 +137,16 @@ zenv() {
 
 # bossac del Zephyr SDK más nuevo instalado en ~ (si hay alguno)
 () { local sdks=( $HOME/zephyr-sdk-*(N/nOn) ); (( $#sdks )) && alias bossac="$sdks[1]/sysroots/x86_64-pokysdk-linux/usr/bin/bossac" }
+
+# yazi: `y` lo abre y, al salir con `q`, deja esta terminal en la carpeta donde estabas dentro de yazi.
+# (`Q` sale sin cambiar de carpeta.) Para quedarte en ella, no usar `yazi` a secas.
+if (( $+commands[yazi] )); then
+  function y() {
+    local tmp cwd
+    tmp="$(mktemp -t "yazi-cwd.XXXXXX")"
+    command yazi "$@" --cwd-file="$tmp"
+    IFS= read -r -d '' cwd < "$tmp"
+    [[ -n "$cwd" && "$cwd" != "$PWD" ]] && builtin cd -- "$cwd"
+    rm -f -- "$tmp"
+  }
+fi

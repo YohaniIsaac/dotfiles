@@ -1,0 +1,14 @@
+# Atajos propios; se suman a los de yazi.
+
+# Alt+e: abre en Nautilus la carpeta que estás viendo (yazi sigue abierto).
+[[mgr.prepend_keymap]]
+on   = "<A-e>"
+run  = 'shell -- nautilus --new-window "$PWD" &'
+desc = "Abrir esta carpeta en Nautilus"
+
+# Enter: en una carpeta ENTRA (jamás la abre con nvim); en un archivo lo abre como siempre.
+# Lógica en plugins/smart-enter.yazi/main.lua.
+[[mgr.prepend_keymap]]
+on   = "<Enter>"
+run  = "plugin smart-enter"
+desc = "Entrar en la carpeta o abrir el archivo"

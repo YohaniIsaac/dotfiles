@@ -1,0 +1,22 @@
+# Configuración de yazi. Solo van los cambios: el resto usa los valores por defecto.
+# Las imágenes (SVG, PNG, JPG…) se abren con ~/.local/bin/image-open (Brave, a tamaño de workspace).
+
+[mgr]
+show_hidden    = true      # carpetas y archivos ocultos siempre visibles (alternar: tecla `.`)
+sort_by        = "natural"
+sort_dir_first = true
+show_symlink   = true
+
+[open]
+prepend_rules = [
+	{ mime = "image/*", use = "image" },
+	{ url = "*.svg",    use = "image" },
+]
+
+[opener]
+image = [
+	{ run = "image-open %s1", orphan = true, desc = "Imagen en Brave", for = "linux" },
+]
+nautilus = [
+	{ run = "nautilus %s", orphan = true, desc = "Nautilus", for = "linux" },
+]

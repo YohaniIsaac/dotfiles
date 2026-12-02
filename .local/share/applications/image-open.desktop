@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Visor de imágenes (Brave)
+Comment=Abre la imagen en una ventana de Brave a tamaño de workspace, sin tocar el navegador abierto
+Exec=image-open %f
+MimeType=image/svg+xml;image/png;image/jpeg;image/gif;image/webp;image/avif;image/bmp;
+NoDisplay=true
+Terminal=false

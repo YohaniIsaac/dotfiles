@@ -1,0 +1,58 @@
+#!/bin/sh
+# image-open ARCHIVO — abre una imagen (SVG, PNG, JPG, WebP, GIF, AVIF, BMP) en una ventana de Brave (--app)
+# que ocupa el workspace (regla `image-open-maximize` de hypr/windowrules.conf: respeta barra y bordes), sin
+# tocar el navegador abierto. Brave pinta todo lo que es SVG de verdad (foreignObject de Mermaid, CSS,
+# fuentes…), cosa que librsvg/imv no hacen. Las imágenes rasterizadas no se agrandan más allá de su tamaño real.
+#   - Entra ajustado a la ventana.
+#   - Clic: alterna entre ajustado y tamaño real (el zoom se centra donde hiciste clic).
+#   - Rueda pulsada + mover: arrastra la imagen (si estaba ajustada, la amplía antes en ese punto).
+#   - Rueda normal: desplaza; Shift + rueda: desplaza en horizontal.
+#   - q o Esc cierran (si no responde, Ctrl+W).
+f=$(realpath -- "$1") || exit 1
+dir="${XDG_RUNTIME_DIR:-/tmp}/image-open"
+mkdir -p "$dir"
+page="$dir/$(printf %s "$f" | cksum | cut -d' ' -f1).html"
+url=$(python3 -c 'import sys,urllib.parse as u; print("file://"+u.quote(sys.argv[1]))' "$f")
+case "$f" in *.[sS][vV][gG]) up=true ;; *) up=false ;; esac
+title=$(basename -- "$f" | sed 's/&/\&amp;/g; s/</\&lt;/g')
+cat > "$page" <<HTML
+<!doctype html><meta charset="utf-8"><title>$title</title>
+<style>
+html,body{margin:0;height:100%;background:#fff}
+img{display:block;width:100vw;height:100vh;object-fit:scale-down;cursor:zoom-in;user-select:none;-webkit-user-drag:none}
+body.full{overflow:auto;display:flex;height:auto;min-height:100%}
+img.up{object-fit:contain}
+body.full img{flex:none;margin:auto;width:auto;height:auto;object-fit:none;cursor:zoom-out}
+body.pan,body.pan img{cursor:grabbing}
+</style>
+<img id="i" class="$( $up && echo up )" src="$url" draggable="false">
+<script>
+var b = document.body, i = document.getElementById('i'), full = false, pan = null;
+function zoomAt(e) {
+  var W = innerWidth, H = innerHeight, nw = i.naturalWidth, nh = i.naturalHeight;
+  if (!nw || !nh) return;
+  var s = Math.min(W / nw, H / nh);
+  if (!i.classList.contains('up')) s = Math.min(1, s);
+  var ox = (W - nw * s) / 2, oy = (H - nh * s) / 2;
+  var ix = (e.clientX - ox) / s, iy = (e.clientY - oy) / s;
+  b.classList.add('full'); full = true;
+  scrollTo(ix - e.clientX, iy - e.clientY);
+}
+function fit() { b.classList.remove('full'); full = false; }
+i.addEventListener('click', function (e) { if (e.button === 0) { full ? fit() : zoomAt(e); } });
+addEventListener('mousedown', function (e) {
+  if (e.button !== 1) return;
+  e.preventDefault();
+  if (!full) zoomAt(e);
+  pan = { x: e.clientX, y: e.clientY, sx: scrollX, sy: scrollY };
+  b.classList.add('pan');
+});
+addEventListener('mousemove', function (e) {
+  if (pan) scrollTo(pan.sx - (e.clientX - pan.x), pan.sy - (e.clientY - pan.y));
+});
+addEventListener('mouseup', function (e) { if (e.button === 1) { pan = null; b.classList.remove('pan'); } });
+addEventListener('auxclick', function (e) { if (e.button === 1) e.preventDefault(); });
+addEventListener('keydown', function (e) { if (e.key === 'q' || e.key === 'Escape') window.close(); });
+</script>
+HTML
+exec brave --app="file://$page"
