@@ -33,6 +33,7 @@ El compositor y lo que gira a su alrededor: atajos, reposo, pantalla de bloqueo 
 | `keybindings.sh` | Muestra la lista de atajos (`Super + /`) |
 | `toggle-animations.sh` | Activa o desactiva las animaciones (`Super + Shift + A`) |
 | `toggle-immersive.sh` | Modo inmersivo del workspace (`Super + Shift + F`): sin gaps, sombras, esquinas redondeadas ni barra, con un borde de 1 px (`IMMERSIVE_BORDER`) que solo se ve en la ventana con foco (acento) y es negro en las demás; sigue siendo mosaico y se puede redimensionar. Etiqueta con `immersive` las ventanas del workspace y los colores salen de la regla `immersive-frame` de `windowrules.conf`. Oculta la barra con `ags request immersive`. `--reapply` lo rehace tras recargar Hyprland, que borra las reglas de workspace (y se recarga solo al guardar cualquier `.conf`) |
+| `yazi-popup.sh` | Yazi como popup (`Super + Y`). 1.ª pulsación: ventana flotante y centrada (clase `yazi-popup`, tamaño y posición en la regla `yazi-popup` de `windowrules.conf`). 2.ª, con el popup abierto en este workspace: lo pasa a mosaico y le pone la etiqueta `yazi-kept`, así que ya no cuenta como temporal. 3.ª: abre uno nuevo. Fija `EDITOR`, `VISUAL` y `PATH`, porque un `exec` de Hyprland no hereda lo que exporta `.zshrc` (sin eso yazi no abría ningún archivo) |
 | `wlogout.sh` | El menú de salida, centrado en el monitor con foco |
 
 ## Atajos de teclado principales
@@ -46,7 +47,7 @@ El compositor y lo que gira a su alrededor: atajos, reposo, pantalla de bloqueo 
 | `Super + Enter` | Terminal (Kitty) |
 | `Super + D` | Lanzador (Rofi) |
 | `Super + B` | Brave |
-| `Super + Y` | Yazi en un popup flotante centrado (regla `yazi-popup` en windowrules.conf) |
+| `Super + Y` | Yazi en un popup flotante y centrado (75 % × 80 % del monitor); pulsarla otra vez lo **conserva**: pasa a mosaico en el workspace y deja de ser un popup temporal (`scripts/yazi-popup.sh`) |
 | `Super + W` | Selector de wallpaper y colores |
 | `Super + V` | Historial del portapapeles |
 | `Ctrl + Tab` | Selector de ventanas (wofi) |
