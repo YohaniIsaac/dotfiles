@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# notify-send falso para las pruebas: no avisa a nadie (el real iría al swaync de la sesión), solo anota los
+# argumentos en $FAKE_NOTIFY_LOG (por defecto, en ninguna parte).
+printf '%s\n' "$*" >> "${FAKE_NOTIFY_LOG:-/dev/null}"

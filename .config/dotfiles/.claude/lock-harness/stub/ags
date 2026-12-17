@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# ags falso para las pruebas: un `ags request …` sin -i habla con la instancia REAL de la barra (la oculta, abre
+# popups…). Este no habla con nadie: solo anota los argumentos en $FAKE_AGS_LOG (por defecto, en ninguna parte).
+printf '%s\n' "$*" >> "${FAKE_AGS_LOG:-/dev/null}"

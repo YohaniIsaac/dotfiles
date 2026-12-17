@@ -28,11 +28,24 @@ LOCK_SH=/ruta/lock.sh ./locktest.sh                       # lo mismo con una cop
   `EXT_W/EXT_H` = tamaño del layout del anidado (dos salidas de 1920×1080 en fila: 3840×1080). Una capa recién mapeada solo
   recibe el puntero tras un movimiento: para probar un clic, llegar al punto en dos `move` antes del `click`. Lo escribió
   Claude el 2026-10-20 para probar el cierre de los popups al pulsar fuera.
-- **Ajustes de entrada y foco del usuario:** `harness-up.sh` copia al anidado los que el usuario ha fijado (`input:follow_mouse`,
-  `input:mouse_refocus`, `misc:layers_hog_keyboard_focus`…). El anidado arranca con los valores por defecto de Hyprland y esos
-  ajustes cambian cómo se reparte el foco: sin copiarlos, el cierre de un popup por pérdida de foco funcionaba en las pruebas y no
-  en la sesión real (`mouse_refocus = false`, 2026-10-20). Si se prueba algo de foco o de clics, comprobar con
+- **Ajustes de entrada y foco del usuario:** el anidado arranca con los valores por defecto de Hyprland y esos ajustes
+  cambian cómo se reparte el foco: sin copiarlos, el cierre de un popup por pérdida de foco funcionaba en las pruebas y no
+  en la sesión real (`mouse_refocus = false`, 2026-10-20). Su config mínima (`$LOCK_HARNESS_DIR/hyprland.lua`, la escribe
+  `harness-up.sh`) carga `config/input.lua` y `config/animations.lua` de la configuración Lua real. Si se prueba algo de foco o de clics, comprobar con
   `hyprctl --instance <firma> getoption …` que quedaron igual que en la sesión real.
+- **Configuración Lua (Hyprland 0.57):** el anidado es siempre el `Hyprland` instalado, que solo lee Lua. Se le habla con
+  `hyprctl --instance <firma> eval '<Lua>'` (devuelve `ok` o `error: …`) y `repl '<Lua>'` (imprime el resultado);
+  `keyword`, `setoption` y los despachadores clásicos ya no existen (`dispatch 'hl.dsp.exit()'`). Variables de `harness-up.sh`:
+  `HARNESS_CONFIG` (otro archivo Lua), `HARNESS_ENV` (entorno extra del anidado, p. ej. `HYPR_HOST=nested PATH=$PWD/stub:$PATH`) y
+  `HARNESS_OUTPUTS` (cuántas salidas virtuales; cada una a la derecha de la anterior). Los cambios hechos con `eval` se pierden al
+  recargar: lo que deba sobrevivir va en el archivo Lua.
+- **Probar la config Lua REAL sin lanzar sus apps:** `lua-config/hyprland.lua` carga los módulos de `~/.config/hypr` salvo
+  `config.autostart`, con el perfil `lua-config/hosts/nested.lua` (tres salidas en fila, una por rol). Es
+  `HARNESS_CONFIG=$PWD/lua-config/hyprland.lua HARNESS_ENV="HYPR_HOST=nested PATH=$PWD/stub:$PATH FAKE_NOTIFY_LOG=… FAKE_AGS_LOG=…" HARNESS_OUTPUTS=3 ./harness-up.sh`.
+  Ventanas de prueba: `env WAYLAND_DISPLAY=$(cat $LOCK_HARNESS_DIR/wl) kitty --config NONE --class prueba-x -e sleep 3000`
+  (`--config NONE` y una clase propia: así no se confunden con las del usuario). Funciones de los módulos: `hyprctl --instance
+  <firma> eval 'require("lib.workspaces").focus(3)()'`. **Nunca `ags request` ni `notify-send` reales**: sin `-i`, `ags request`
+  habla con la barra REAL; por eso `stub/ags` y `stub/notify-send` van los primeros del `PATH` del anidado.
 - `SETTLE=4` espera más antes de volcar (imágenes pesadas); `EXTRA_ENV="PATH=…/stub:$PATH XDG_CACHE_HOME=…"`
   corre hyprlock con otro entorno (un `playerctl` falso, otra caché…); `KEEP=1` deja el bloqueo puesto
   (se suelta con `./unlock.sh`).
@@ -64,6 +77,8 @@ LOCK_SH=/ruta/lock.sh ./locktest.sh                       # lo mismo con una cop
   - `ddcutil`: monitores inventados en `$FAKE_DDC/<bus>/` (archivos `value` y `max`; opcionales `fail` = no
     responde, `delay` = segundos por orden, `asleep_until` = época hasta la que no responde). `lock-dim.sh`
     los encuentra con un sysfs de DRM inventado (`LOCK_DIM_DRM`). Todo queda en `$FAKE_DDC/log`.
+  - `notify-send` y `ags`: no hablan con nadie (el real iría al swaync; `ags request` sin `-i`, a la barra REAL) y
+    anotan sus argumentos en `$FAKE_NOTIFY_LOG` y `$FAKE_AGS_LOG`.
   - Baterías inventadas: `LOCK_INFO_PSDIR=<carpeta con BAT0/status, energy_now, energy_full, capacity…>`
     (`EXTRA_ENV`, igual que arriba). Casos que se renderizaron: cargando, descargando, baja (≤ 20 %), sin
     cargar, desconocida, sin batería, dos baterías, `charge_*` en vez de `energy_*` y solo `capacity`.

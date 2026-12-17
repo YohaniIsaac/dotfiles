@@ -11,7 +11,7 @@ nm -D "$W/dump.so" 2>/dev/null | grep -q ' T pam_authenticate' || { echo "ABORTO
 LD_PRELOAD="$W/dump.so" ldd /usr/bin/hyprlock 2>/dev/null | grep -q 'dump.so' || { echo "ABORTO: LD_PRELOAD no se aplica"; exit 1; }
 fl_before=$(faillock --user "$USER" 2>/dev/null | grep -c ' V$')
 "$H/unlock.sh"
-hyprctl --instance "$SIG" keyword monitor "$OUT,1920x1080@60,0x0,1" >/dev/null; sleep 0.4
+hyprctl --instance "$SIG" eval "hl.monitor({ output = \"$OUT\", mode = \"1920x1080@60\", position = \"0x0\", scale = 1 })" >/dev/null; sleep 0.4
 cp "$(readlink -f "$1")" "$W/cpu.conf"
 mkdir -p "$W/frames"; find "$W/frames" -maxdepth 1 -type f -delete
 env ${EXTRA_ENV:-} LD_PRELOAD="$W/dump.so" DUMP_DIR="$W/frames" WAYLAND_DISPLAY="$WL" \

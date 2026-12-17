@@ -24,7 +24,7 @@ LD_PRELOAD="$W/dump.so" ldd /usr/bin/hyprlock 2>/dev/null | grep -q 'dump.so' ||
 faillock_before=$(faillock --user "$USER" 2>/dev/null | grep -c ' V$')
 
 "$SRC/unlock.sh"
-hc keyword monitor "$OUT,1920x1080@60,0x0,$scale" >/dev/null; sleep 0.4
+hc eval "hl.monitor({ output = \"$OUT\", mode = \"1920x1080@60\", position = \"0x0\", scale = $scale })" >/dev/null; sleep 0.4
 
 # Copia de pruebas = la config + una etiqueta invisible que cambia cada 150 ms, para que hyprlock
 # redibuje (una escena estática casi no hace eglSwapBuffers y no habría fotograma que volcar).
