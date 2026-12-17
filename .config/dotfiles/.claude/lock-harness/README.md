@@ -46,6 +46,13 @@ LOCK_SH=/ruta/lock.sh ./locktest.sh                       # lo mismo con una cop
   (`--config NONE` y una clase propia: así no se confunden con las del usuario). Funciones de los módulos: `hyprctl --instance
   <firma> eval 'require("lib.workspaces").focus(3)()'`. **Nunca `ags request` ni `notify-send` reales**: sin `-i`, `ags request`
   habla con la barra REAL; por eso `stub/ags` y `stub/notify-send` van los primeros del `PATH` del anidado.
+- **`lua-config/check.sh [static|nested|all]`** automatiza todo eso y sale con 1 si algo falla. `static` (sin compositor, ~1 s):
+  sintaxis, `Hyprland --verify-config` aislado con cada perfil de `hosts/`, la config con un `hl` simulado y los globales
+  prohibidos (`mock_dump.lua`; atrapa fugas de globales que el verificador de Hyprland deja pasar), la lógica de `lib/`
+  (`logic_test.lua`) y lua-language-server contra los stubs. `nested` (~15 s): levanta el anidado con esta config, abre ventanas
+  de prueba propias (`kitty --config NONE`, clase `check-*`, cerradas por PID) y comprueba atajos, workspaces por monitor, foco,
+  modo inmersivo, popup de yazi, reglas, zoom y recarga contra el compositor real. Córrelo tras editar `~/.config/hypr/**.lua` y
+  tras cada actualización de Hyprland; se niega si ya hay un anidado levantado.
 - `SETTLE=4` espera más antes de volcar (imágenes pesadas); `EXTRA_ENV="PATH=…/stub:$PATH XDG_CACHE_HOME=…"`
   corre hyprlock con otro entorno (un `playerctl` falso, otra caché…); `KEEP=1` deja el bloqueo puesto
   (se suelta con `./unlock.sh`).
