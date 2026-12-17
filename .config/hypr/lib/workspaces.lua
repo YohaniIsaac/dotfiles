@@ -88,6 +88,33 @@ function workspaces.move_window(n)
     end
 end
 
+--- Pasar al workspace siguiente (+1) o anterior (-1) del bloque del monitor activo, dando la vuelta al llegar al
+--- extremo. Ningún atajo lo usa: es lo que hace la rueda sobre los puntos de workspace de la barra de AGS
+--- (`hyprctl eval 'require("lib.workspaces").cycle(1)()'`; reemplaza a `workspace-nav.sh next|prev`).
+---@param step integer
+---@return fun()
+function workspaces.cycle(step)
+    return function()
+        local monitor = hl.get_active_monitor()
+        local current = monitor and monitor.active_workspace and monitor.active_workspace.id
+        if not (monitor and current) then
+            return
+        end
+        local first = first_of(monitor.name)
+        local last = first + workspaces.PER_MONITOR - 1
+        local target = current + step
+        if current < first or current > last then
+            target = first -- el workspace activo no es del bloque (p. ej. uno especial): volver al principio
+        elseif target > last then
+            target = first
+        elseif target < first then
+            target = last
+        end
+        anchor(target, monitor.name)
+        hl.dispatch(hl.dsp.focus({ workspace = target }))
+    end
+end
+
 --- Dar el foco al monitor de un rol.
 ---@param role integer
 ---@return fun()

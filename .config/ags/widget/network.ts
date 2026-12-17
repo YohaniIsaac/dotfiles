@@ -1,5 +1,5 @@
 import { createComputed, createState, type Accessor } from "ags"
-import { execAsync } from "ags/process"
+import { execInCompositor } from "./hyprctl"
 import GLib    from "gi://GLib"
 import Gio     from "gi://Gio"
 import GObject from "gi://GObject"
@@ -596,7 +596,7 @@ async function disconnectWifi() {
 
 // nm-connection-editor (ya instalado) cubre lo que el popup no hace: 802.1X, redes ocultas, IP fija, VPN.
 // Se lanza desde Hyprland y no como hijo de AGS, para que sobreviva si la barra se reinicia.
-function openAdvanced() { execAsync(["hyprctl", "dispatch", "exec", "nm-connection-editor"]).catch(() => {}) }
+function openAdvanced() { execInCompositor("nm-connection-editor") }
 
 function popupShown() {
   listActive = true

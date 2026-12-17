@@ -12,9 +12,9 @@ import { drawMediaFill } from "../mediaFill"
 import { volState, volumeIcon, scrollVolume } from "../audio"
 import { togglePopup, registerPopupOrigin, watchOutsideClicks } from "../Popup"
 import { netIcon } from "../network"
+import { cycleWorkspace, execInCompositor, focusWorkspace } from "../hyprctl"
 
 const HOME = GLib.get_home_dir()
-const WS_NAV = `${HOME}/.config/hypr/scripts/workspace-nav.sh`
 
 // ── Servicios Astal ───────────────────────────────────────────────────────────
 // Estas instancias son singletons — se inicializan una vez y quedan activas.
@@ -66,9 +66,9 @@ function ClockPill() {
 // ── Workspaces — reactivo via AstalHyprland ───────────────────────────────────
 
 // Primer workspace del bloque de cada monitor (1, 11 o 21), leído una sola vez de las
-// reglas de Hyprland: workspace.conf + hosts/<hostname>.conf. Es la misma fuente que usa
-// workspace-nav.sh, así la barra y los atajos coinciden en cualquier máquina. Un monitor
-// sin regla usa 1-10. Si cambian las reglas (otro host.conf), reiniciar la barra: ags quit.
+// reglas de Hyprland (config/monitors.lua o workspace.conf + hosts/<hostname>). Es la misma fuente que usan
+// los atajos (lib/workspaces.lua), así la barra y ellos coinciden en cualquier máquina. Un monitor
+// sin regla usa 1-10. Si cambian las reglas (otro perfil de máquina), reiniciar la barra: ags quit.
 const wsStartByMonitor: Record<string, number> = (() => {
   const map: Record<string, number> = {}
   try {
@@ -121,7 +121,7 @@ function WorkspacesPill({ connector }: { connector: string }) {
         const scroll = new Gtk.EventControllerScroll()
         scroll.set_flags(Gtk.EventControllerScrollFlags.VERTICAL)
         scroll.connect("scroll", (_c: Gtk.EventControllerScroll, _dx: number, dy: number) => {
-          execAsync(`bash ${WS_NAV} ${dy > 0 ? "next" : "prev"}`).catch(() => {})
+          cycleWorkspace(dy > 0 ? 1 : -1)
           return true
         })
         self.add_controller(scroll)
@@ -134,7 +134,7 @@ function WorkspacesPill({ connector }: { connector: string }) {
             if (s.occupied.has(id))         return "ws-btn occupied"
             return "ws-btn"
           })}
-          onClicked={() => execAsync(`hyprctl dispatch workspace ${id}`).catch(() => {})}
+          onClicked={() => focusWorkspace(id)}
         >
           <box class="ws-dot" halign={Gtk.Align.CENTER} valign={Gtk.Align.CENTER} />
         </button>
@@ -552,11 +552,10 @@ function PowerButton() {
       $={(self) => {
         const rc = new Gtk.GestureClick()
         rc.set_button(3)
-        // Por hyprctl dispatch exec para que el bloqueador sea hijo de Hyprland y no de este proceso: si la
-        // barra se reinicia con la sesión bloqueada, su stdout (un pipe nuestro) se cerraría y SIGPIPE
-        // mataría a hyprlock. lock.sh además evita duplicados y zombis.
-        rc.connect("pressed", () =>
-          execAsync(["hyprctl", "dispatch", "exec", `${HOME}/.config/hypr/scripts/lock.sh`]).catch(() => {}))
+        // Lanzado por el compositor (execInCompositor) para que el bloqueador sea hijo de Hyprland y no de este
+        // proceso: si la barra se reinicia con la sesión bloqueada, su stdout (un pipe nuestro) se cerraría y
+        // SIGPIPE mataría a hyprlock. lock.sh además evita duplicados y zombis.
+        rc.connect("pressed", () => execInCompositor(`${HOME}/.config/hypr/scripts/lock.sh`))
         self.add_controller(rc)
       }}
     >
