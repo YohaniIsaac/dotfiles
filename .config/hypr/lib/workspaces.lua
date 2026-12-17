@@ -38,19 +38,30 @@ local function output_of(role)
     return host.profile().roles[role]
 end
 
---- Workspace de destino: el N-ésimo del bloque del monitor activo, anclado a ese monitor
---- (si no, el workspace seguiría al otro monitor).
+--- Lleva el workspace `id` al monitor `output` si ya existe y está en otro (si no, enfocarlo saltaría al otro
+--- monitor). Si todavía no existe no hay nada que anclar: Hyprland lo crea en su monitor según las reglas de
+--- workspace, y moverlo daría un aviso («Workspace not found»).
+---@param id integer
+---@param output string
+local function anchor(id, output)
+    local workspace = hl.get_workspace(id)
+    local current = workspace and workspace.monitor
+    if current and current.name ~= output then
+        hl.dispatch(hl.dsp.workspace.move({ workspace = id, monitor = output }))
+    end
+end
+
+--- Workspace de destino: el N-ésimo del bloque del monitor activo, anclado a ese monitor.
 ---@param n integer
 ---@return integer? target
----@return string? output
 local function claim_slot(n)
     local monitor = hl.get_active_monitor()
     if not monitor then
         return nil
     end
     local target = first_of(monitor.name) + n - 1
-    hl.dispatch(hl.dsp.workspace.move({ workspace = target, monitor = monitor.name }))
-    return target, monitor.name
+    anchor(target, monitor.name)
+    return target
 end
 
 --- Ir al N-ésimo workspace del monitor activo.
@@ -128,7 +139,7 @@ function workspaces.repair()
         if connected[output] then
             local first, last = workspaces.block(role)
             for id = first, last do
-                hl.dispatch(hl.dsp.workspace.move({ workspace = id, monitor = output }))
+                anchor(id, output)
             end
         end
     end

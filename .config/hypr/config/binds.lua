@@ -1,6 +1,7 @@
 -- Atajos de teclado. Cada uno lleva una descripción "Sección: texto": es lo que muestra `Super + /`
 -- (scripts/keybindings.sh la lee del compositor con `hyprctl binds -j`).
 local display = require("lib.display")
+local immersive = require("lib.immersive")
 local windows = require("lib.windows")
 local workspaces = require("lib.workspaces")
 
@@ -44,7 +45,7 @@ local apps = section("Aplicaciones")
 
 apps(mod("Return"), exec(TERMINAL), "Terminal (kitty)")
 apps(mod("B"), exec("brave-browser"), "Navegador (Brave)")
-apps(mod("Y"), exec(SCRIPTS .. "yazi-popup.sh"), "Yazi en popup; pulsar otra vez lo conserva en el workspace")
+apps(mod("Y"), windows.yazi_popup, "Yazi en popup; pulsar otra vez lo conserva en el workspace")
 apps(
     mod("D"),
     exec("pkill rofi || rofi -show drun -theme ~/.config/rofi/config.rasi -modi drun,filebrowser,run,window"),
@@ -52,7 +53,7 @@ apps(
 )
 apps(mod("W"), exec(SCRIPTS .. "wallpaperSelect.sh"), "Selector de wallpaper y colores")
 apps(mod("V"), exec("cliphist list | rofi -dmenu | cliphist decode | wl-copy"), "Historial del portapapeles")
-apps(mod("slash"), exec(SCRIPTS .. "keybindings.sh"), "Lista de atajos")
+apps(mod("slash"), exec(SCRIPTS .. "binds-list.sh"), "Lista de atajos")
 
 -- Ventanas ----------------------------------------------------------------------------------------
 
@@ -62,7 +63,9 @@ win(mod("Q"), dsp.window.close(), "Cerrar")
 win(mod("SHIFT + Q"), dsp.window.signal({ signal = 15 }), "Terminar el proceso (SIGTERM)")
 win(mod("F"), dsp.window.fullscreen({ mode = "fullscreen" }), "Pantalla completa")
 win(mod("M"), dsp.window.fullscreen({ mode = "maximized" }), "Maximizar (conserva la barra)")
-win(mod("SHIFT + F"), exec(SCRIPTS .. "toggle-immersive.sh"), "Modo inmersivo: sin gaps, bordes ni barra")
+win(mod("SHIFT + F"), function()
+    immersive.toggle()
+end, "Modo inmersivo: sin gaps, bordes ni barra")
 win(mod("T"), dsp.window.float({ action = "toggle" }), "Alternar flotante")
 win(mod("SHIFT + T"), windows.toggle_float_all, "Todo el workspace flotante (alternar)")
 win(mod("SHIFT + J"), dsp.layout("togglesplit"), "Cambiar la orientación del split")
@@ -78,8 +81,8 @@ win(mod("mouse:273"), dsp.window.resize(), "Redimensionar arrastrando", { mouse 
 
 -- Teclas h/j/k/l (como en vim): mover el foco, intercambiar ventanas y redimensionar.
 local DIRECTIONS = {
-    { key = "h", name = "left", label = "izquierda", dx = -1, dy = 0 },
-    { key = "l", name = "right", label = "derecha", dx = 1, dy = 0 },
+    { key = "h", name = "left", label = "la izquierda", dx = -1, dy = 0 },
+    { key = "l", name = "right", label = "la derecha", dx = 1, dy = 0 },
     { key = "k", name = "up", label = "arriba", dx = 0, dy = -1 },
     { key = "j", name = "down", label = "abajo", dx = 0, dy = 1 },
 }
@@ -89,17 +92,17 @@ for _, direction in ipairs(DIRECTIONS) do
     win(
         mod(direction.key),
         windows.focus_within_monitor(direction.name),
-        "Foco a la " .. direction.label .. " (sin salir del monitor)"
+        "Foco hacia " .. direction.label .. " (sin salir del monitor)"
     )
     win(
         mod("ALT + " .. direction.key),
         dsp.window.swap({ direction = direction.name }),
-        "Intercambiar con la ventana de la " .. direction.label
+        "Intercambiar con la ventana de " .. direction.label
     )
     win(
         mod("CTRL + " .. direction.key),
         dsp.window.resize({ x = direction.dx * RESIZE_STEP, y = direction.dy * RESIZE_STEP, relative = true }),
-        "Redimensionar hacia la " .. direction.label,
+        "Redimensionar hacia " .. direction.label,
         { repeating = true }
     )
 end
