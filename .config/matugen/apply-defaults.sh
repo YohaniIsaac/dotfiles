@@ -16,6 +16,7 @@ copy_default() {  # <archivo en defaults/> <destino>
 }
 
 copy_default hypr-colors.conf "$HOME/.config/hypr/colors.conf"
+copy_default hypr-colors.lua  "$HOME/.config/hypr/colors.lua"
 copy_default rofi-colors.rasi "$HOME/.config/rofi/colors.rasi"
 copy_default ags-colors.scss  "$HOME/.config/ags/colors.scss"
 
