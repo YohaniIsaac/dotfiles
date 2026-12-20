@@ -5,6 +5,7 @@ import Gsk from "gi://Gsk?version=4.0"
 import Graphene from "gi://Graphene"
 import Cairo from "cairo"
 import { POPUP_PAD, STEM_H, drawPopupShape, drawPillBand, type Stem } from "./popupShape"
+import { onCleanup } from "ags"
 
 // ── Popups de la barra — ventana layer-shell fundida con su píldora de origen ────────────────
 // Lo comparten MediaPlayer.tsx, AudioPopup.tsx y NetworkPopup.tsx: la ventana (cierre con Esc o al
@@ -76,7 +77,13 @@ const syncBackdrops = () => {
   for (const b of backdrops) if (b.visible !== on) b.visible = on
 }
 
-export function registerBackdrop(win: Gtk.Window) { backdrops.add(win) }
+// Los registros de abajo (fondo, origen de popup, barra) los hace cada ventana de un monitor mientras se crea, dentro del
+// ámbito de su elemento en `For` (app.ts); `onCleanup` los suelta cuando el monitor se va y la ventana se destruye, para
+// que no queden referencias a ventanas muertas (syncBackdrops, openPopup y watchOutsideClicks las recorren).
+export function registerBackdrop(win: Gtk.Window) {
+  backdrops.add(win)
+  onCleanup(() => backdrops.delete(win))
+}
 
 // Ventana de la barra de cada monitor (la registra `watchOutsideClicks`): el fondo deja libre su franja.
 const bars = new Map<string, Astal.Window>()
@@ -442,12 +449,17 @@ export function registerPopupOrigin(name: string, widget: Gtk.Widget) {
   const list = origins.get(name) ?? []
   list.push(widget)
   origins.set(name, list)
+  onCleanup(() => {
+    const i = list.indexOf(widget)
+    if (i >= 0) list.splice(i, 1)
+  })
 }
 
 // Gesto de la ventana de la barra: cierra los popups con un clic fuera de los módulos que abren uno (los
 // orígenes registrados arriba). Fase de captura y sin reclamar la secuencia: el clic sigue a su destino.
 export function watchOutsideClicks(bar: Gtk.Window, connector: string) {
   bars.set(connector, bar as Astal.Window)
+  onCleanup(() => { if (bars.get(connector) === bar) bars.delete(connector) })
   const click = new Gtk.GestureClick()
   click.set_button(0)                                   // cualquier botón
   click.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)

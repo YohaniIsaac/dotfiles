@@ -13,7 +13,8 @@ import Hyprland from "gi://AstalHyprland"
 const hypr = Hyprland.get_default()
 let ids = new Set<number>()
 
-function sync() {
+/** Muestra u oculta la barra de cada monitor según su workspace activo (también tras crear barras nuevas). */
+export function syncImmersive() {
   if (!hypr) return
   for (const mon of hypr.monitors) {
     const bar = app.get_windows().find(w => w.name === `bar-${mon.name}`)
@@ -22,14 +23,14 @@ function sync() {
   }
 }
 
-hypr?.connect("notify::focused-workspace", sync)
-hypr?.connect("notify::monitors", sync)
+hypr?.connect("notify::focused-workspace", syncImmersive)
+hypr?.connect("notify::monitors", syncImmersive)
 hypr?.connect("event", (_h: unknown, name: string) => {
-  if (name === "workspacev2" || name === "moveworkspacev2" || name === "focusedmonv2") sync()
+  if (name === "workspacev2" || name === "moveworkspacev2" || name === "focusedmonv2") syncImmersive()
 })
 
 export function setImmersive(list: string[]): string {
   ids = new Set(list.map(Number).filter(n => Number.isInteger(n)))
-  sync()
+  syncImmersive()
   return `inmersivo: ${[...ids].join(" ") || "ninguno"}`
 }

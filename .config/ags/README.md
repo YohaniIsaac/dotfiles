@@ -53,11 +53,21 @@ Cada popup cuelga de su píldora como **una sola silueta con un solo marco**: la
 
 > **Ojo al programar widgets:** nunca llames desde `createPoll`/`execAsync` a un comando que no termina (modo subscribe/follow/watch, como `swaync-client -swb`). Cada tick deja un proceso colgado, y al final se agotan los file descriptors del bus de sesión y se cierran todas las apps. El detalle está en el comentario de las notificaciones en `BottomBar.tsx`.
 
+## Monitores: una barra por pantalla
+
+La barra sigue a los monitores que hay (`app.ts`). Cada monitor con conector conocido tiene su barra y su fondo de popups, que nacen y mueren con él; al desconectar uno, su barra se destruye al instante, y al conectarlo (o al volver tras un parpadeo) la barra nueva sale ~1 s después, cuando el monitor ya se asentó (`SETTLE_MS`). Sirve al iniciar sesión (el HDMI del KTC se reinicializa unos segundos después de arrancar Hyprland), al conectar una tele o un proyector y al apagar y encender una pantalla.
+
+Antes las barras se creaban una sola vez al arrancar: al desconectarse un monitor, la barra del que se iba se re-mapeaba en el que quedaba (dos barras apiladas) y el que volvía se quedaba sin barra, hasta reiniciar. Las ventanas van en un `For` de gnim, que al quitar un monitor suelta también sus suscripciones y sondeos (CPU, RAM, reloj…): crear ventanas fuera de ese ámbito dejaba sondeos huérfanos, y cada uno lanza un proceso por tick (así se agotaron los descriptores de archivo en julio). Los registros de `Popup.tsx` (fondos, píldoras de origen, barras) se sueltan con `onCleanup`.
+
+- `ags request bars` rehace todas las barras desde cero, una por monitor, por si algo quedó mal puesto.
+- Las pantallas pasajeras (una tele) reciben su barra con los workspaces 1–10 (sin regla propia en el perfil de la máquina).
+- Para probar sin tocar la barra real: `AGS_INSTANCE=prueba` da otro nombre a la instancia, y `~/.config/dotfiles/.claude/lock-harness/bars-hotplug.sh` lo hace en el compositor anidado, con salidas virtuales que se quitan y se ponen.
+
 ## Archivos
 
 | Archivo | Qué hay |
 |---|---|
-| `app.ts` | Punto de entrada: crea una barra por monitor y registra los popups; atiende `ags request popup <nombre> [monitor]` e `ags request immersive [id…]` |
+| `app.ts` | Punto de entrada: mantiene una barra por monitor (ver «Monitores»), registra los popups y atiende `ags request popup <nombre> [monitor]`, `immersive [id…]` y `bars` |
 | `widget/immersive.ts` | Modo inmersivo: oculta la barra de cada monitor mientras su workspace activo esté en la lista (lo envía `lib/immersive.lua` de Hyprland, con `ags request immersive`) |
 | `widget/hyprctl.ts` | Las órdenes de la barra al compositor (ir a un workspace, la rueda, lanzar el bloqueo): detecta una vez si Hyprland usa Lua (0.57, `hyprctl eval`) o hyprlang (0.56) y envía con la sintaxis que toque |
 | `widget/bars/BottomBar.tsx` | La barra (el nombre quedó de cuando estaba abajo): workspaces, reloj, píldora de Spotify, módulos del sistema |
