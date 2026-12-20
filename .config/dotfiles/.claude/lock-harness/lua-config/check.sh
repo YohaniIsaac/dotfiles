@@ -239,7 +239,16 @@ PY
     expect "  todas las ventanas llevan la etiqueta" "immersive immersive immersive" "$(hc clients -j | jq -r --argjson w "$ws2" '[.[] | select(.workspace.id == $w) | .tags[]?] | join(" ")')"
     ev 'hl.dispatch(hl.dsp.focus({ window = "class:check-b" }))' >/dev/null
     local ca cb; ca=$(hc clients -j | jq -r '.[] | select(.class == "check-b").address'); cb=$(hc clients -j | jq -r '.[] | select(.class == "check-c").address')
-    expect "  borde con foco = primary; sin foco = scrim" "ff84cfff ff000000" "$(echo "$(hc getprop address:$ca active_border_color | cut -c1-8) $(hc getprop address:$cb active_border_color | cut -c1-8)")"
+    # Los colores salen de la paleta que carga la config (colors.lua de la máquina o la de por defecto): cada máquina
+    # tiene la suya, así que no se comparan con un valor fijo. `hyprctl getprop` los da como aarrggbb.
+    palette_argb() { # clave de la paleta
+        env -i PATH=/usr/bin lua5.5 - "$CFG" "$1" <<'LUA'
+package.path = arg[1] .. "/?.lua;" .. package.path
+hl = { notification = { create = function() end } }
+print((require("lib.palette")[arg[2]]:gsub("^rgba%((%x%x)(%x%x)(%x%x)(%x%x)%)$", "%4%1%2%3")))
+LUA
+    }
+    expect "  borde con foco = primary; sin foco = scrim" "$(palette_argb primary) $(palette_argb scrim)" "$(echo "$(hc getprop address:$ca active_border_color | cut -c1-8) $(hc getprop address:$cb active_border_color | cut -c1-8)")"
     expect "  avisó a la barra y a swaync" "request immersive $ws2|-t 1500 Modo inmersivo Activado (workspace $ws2)" "$(tail -1 "$TMP/ags.log")|$(tail -1 "$TMP/notify.log")"
     spawn check-d; expect "  una ventana nueva toma la etiqueta sola" immersive "$(cprop check-d '.tags[0]')"
     ev "hl.dispatch(hl.dsp.window.move({ window = \"class:check-d\", workspace = 14, follow = false }))" >/dev/null; sleep 0.4
