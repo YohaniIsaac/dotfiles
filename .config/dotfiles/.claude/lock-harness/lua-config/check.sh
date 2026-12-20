@@ -22,6 +22,12 @@ CFG="${HYPR_CONFIG_DIR:-$HOME/.config/hypr}"
 MODE="${1:-all}"
 TMP="$(mktemp -d)"
 mkdir -p "$TMP/home" "$TMP/xdg" "$TMP/run"; chmod 700 "$TMP/run"
+# colors.lua lo genera Matugen en cada máquina y no va al repo: en un clon recién bajado aún no existe (lo crea
+# machine-setup.sh al iniciar sesión). Para poder probar igual, se prueba una COPIA con los colores por defecto.
+if [ ! -e "$CFG/colors.lua" ] && [ -e "$CFG/../matugen/defaults/hypr-colors.lua" ]; then
+    cp -a "$CFG" "$TMP/cfg" && cp "$CFG/../matugen/defaults/hypr-colors.lua" "$TMP/cfg/colors.lua" && CFG="$TMP/cfg"
+    echo "(sin colors.lua: se prueba una copia con los colores por defecto de matugen/defaults)"
+fi
 pass=0; fail=0
 PIDS="$TMP/pids"; : > "$PIDS"
 started=0
