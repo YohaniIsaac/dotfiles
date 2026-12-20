@@ -1,4 +1,4 @@
---- Perfil de la máquina: qué monitores tiene y cuál es el rol de cada uno.
+--- Perfil de la máquina: qué monitores tiene, cuál es el rol de cada uno y, si hace falta, ajustes de su hardware.
 --- Los perfiles son datos puros en hosts/<nombre>.lua; aquí solo se elige cuál aplicar.
 ---
 --- Orden de búsqueda del perfil:
@@ -12,6 +12,7 @@
 ---@class HostProfile
 ---@field monitors HL.MonitorSpec[] reglas para `hl.monitor`
 ---@field roles string[] salida de cada rol de monitor, en orden: el 1.º es el principal
+---@field config? HL.ConfigOpt opciones de `hl.config` propias del hardware de la máquina; config/misc.lua las pone encima de las comunes
 
 local host = {}
 

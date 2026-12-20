@@ -16,3 +16,10 @@ hl.config({
         allow_session_lock_restore = true,
     },
 })
+
+-- Ajustes que dependen del hardware de esta máquina: el campo `config` de su perfil (hosts/<máquina>.lua), puesto
+-- encima de lo anterior. Mismo formato que `hl.config`.
+local overrides = require("lib.host").profile().config
+if overrides then
+    hl.config(overrides)
+end
