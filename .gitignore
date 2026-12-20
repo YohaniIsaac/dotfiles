@@ -70,10 +70,10 @@
 /forgejo-local-runner/
 /personal-git/
 
-# --- SSH: solo config, nunca claves ---
-.ssh/id_*
-.ssh/known_hosts
-.ssh/known_hosts.old
+# --- SSH: solo config, nunca claves. Lista blanca: cualquier archivo nuevo de .ssh/ queda fuera, se llame como
+#     se llame (una clave con un nombre distinto de `id_*` no quedaba cubierta) ---
+.ssh/*
+!.ssh/config
 
 # --- Shell: usando zsh, no bash ---
 .bash_logout
@@ -109,6 +109,10 @@
 .config/spotify/
 .config/vlc/
 .config/xfce4/
+# rclone guarda aquí el client_secret y el token OAuth de Google Drive
+.config/rclone/
+# Sesiones de apps de KDE (dolphin_dolphin_dolphin…)
+.config/session/
 # Archivos rc de KDE: los crean kio, Baloo y los portales y las apps los reescriben solas
 .config/baloofileinformationrc
 .config/dolphinrc
