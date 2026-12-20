@@ -3,6 +3,20 @@
     "DISABLE_AUTO_COMPACT": "1"
   },
   "model": "sonnet",
+  "disableClaudeAiConnectors": true,
+  "skillOverrides": {
+    "anthropic-skills:docs": "off",
+    "anthropic-skills:computer-use": "off",
+    "anthropic-skills:built-in-browser": "off",
+    "anthropic-skills:chrome-browser": "off",
+    "anthropic-skills:import-memory": "off",
+    "anthropic-skills:morning": "off",
+    "anthropic-skills:docx": "off",
+    "anthropic-skills:xlsx": "off",
+    "anthropic-skills:pptx": "off",
+    "anthropic-skills:google-workspace": "off",
+    "anthropic-skills:artifact-emulator": "off"
+  },
   "statusLine": {
     "type": "command",
     "command": "npx -y @owloops/claude-powerline@latest"
@@ -10,8 +24,8 @@
   "enabledPlugins": {
     "claude-powerline@claude-powerline": true,
     "clangd-lsp@claude-plugins-official": true,
-    "skill-creator@claude-plugins-official": true,
-    "plugin-dev@claude-plugins-official": true
+    "skill-creator@claude-plugins-official": false,
+    "plugin-dev@claude-plugins-official": false
   },
   "extraKnownMarketplaces": {
     "claude-powerline": {
@@ -27,7 +41,7 @@
       "effortLevel": "xhigh"
     },
     "claude-sonnet-5-5": {
-      "effortLevel": "medium"
+      "effortLevel": "xhigh"
     },
     "claude-opus-5-5": {
       "effortLevel": "high"
