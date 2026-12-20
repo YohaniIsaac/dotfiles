@@ -64,4 +64,5 @@ Y esto es **específico de esta laptop**. No lo copies tal cual; revísalo:
 
 - **Parámetros del kernel** en `/etc/default/grub` (`i915.enable_psr=0 intel_idle.max_cstate=1 pcie_aspm=off nvme_core.default_ps_max_latency_us=0`) y `/etc/systemd/logind.conf.d/no-suspend.conf` (ignora cerrar la tapa). Son mitigaciones para los cuelgues de este hardware y gastan más batería. No están en el repo a propósito.
 - **Suspensión desactivada** en `hypr/hypridle.conf`: aquí `systemctl suspend` cuelga en s2idle. En otra máquina puedes volver a activarla descomentando el bloque `listener` del final.
+- **Proyectos personales que solo viven aquí** (con sus claves SSH, sus unidades de systemd y sus configs con tokens): no forman parte de los dotfiles ni hay que llevarlos. Si en una máquina existe algo así y estorba en `dotfiles status`, se ignora en `~/.dotfiles/info/exclude` (local: no se versiona ni se comparte).
 - **Monitores**: van en `hypr/hosts/<hostname>.lua` (paso 24 y [Varias máquinas](#varias-máquinas)). Los conectores (`HDMI-A-1`, `DP-1`) cambian si se cambian los cables: tras moverlos, `hyprctl monitors` dice cuál es cuál.
