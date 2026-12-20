@@ -27,6 +27,7 @@
 .wget-hsts
 .current_wallpaper
 .claude.json
+.gitconfig.local
 .viminfo
 
 # --- Privados: tokens / certificados ---

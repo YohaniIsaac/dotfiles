@@ -17,12 +17,14 @@ Una sola config y un solo repo para todas las laptops. La llave es el **hostname
 
 `~/.config/hypr/scripts/machine-setup.sh` pone los colores por defecto de Matugen (el perfil ya no necesita enlace). Solo crea lo que falta; lo llaman `install.sh` y el autostart.
 
-**Identidad de git:** la global (`~/.gitconfig`) es la de Innovex, en todas las máquinas. En cada repo personal se configura a mano:
+**Identidad de git:** la global (`~/.gitconfig`) es la de Innovex, salvo en una máquina con `~/.gitconfig.local` (abajo). En cada repo personal se configura a mano:
 
 ```bash
 git config user.name YohaniIsaac
 git config user.email yohani.tripai.yt@gmail.com
 ```
+
+Una máquina que quiera otra identidad global (yt-home usa la personal) la escribe en `~/.gitconfig.local`: `~/.gitconfig` lo incluye al final con `[include]` (no `includeIf`) y, si el archivo no existe, se ignora. No va a git.
 
 **Agregar una máquina nueva:**
 
