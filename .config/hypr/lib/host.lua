@@ -1,7 +1,13 @@
 --- Perfil de la máquina: qué monitores tiene y cuál es el rol de cada uno.
 --- Los perfiles son datos puros en hosts/<nombre>.lua; aquí solo se elige cuál aplicar.
 ---
---- Orden de búsqueda: $HYPR_HOST (para probar otra máquina) → hostname → "default".
+--- Orden de búsqueda del perfil:
+---   1. $HYPR_HOST                   para probar otra máquina sin tocar nada
+---   2. ~/.config/hypr/host          una línea con el nombre del perfil; NO se versiona (.gitignore). Sirve cuando el
+---                                   hostname no coincide con un perfil (una laptop que aún se llama «arch», una VM…)
+---   3. /etc/hostname                yt-work, yt-home…
+---   4. "default"                    sin perfil propio: todo automático, solo el monitor de la laptop como principal
+--- Una máquina nueva solo necesita copiar hosts/default.lua como hosts/<hostname>.lua y ajustarlo.
 
 ---@class HostProfile
 ---@field monitors HL.MonitorSpec[] reglas para `hl.monitor`
@@ -12,16 +18,33 @@ local host = {}
 local FALLBACK = "default"
 local EMPTY = { monitors = {}, roles = {} }
 
+--- Nombre de perfil limpio: sin espacios y sin el dominio de un nombre completo (yt-work.local → yt-work);
+--- nil si queda vacío (en Lua una cadena vacía cuenta como verdadera).
+---@param text string?
+---@return string?
+local function clean(text)
+    local name = text and text:gsub("%s+", ""):match("^[^.]*")
+    return name ~= "" and name or nil
+end
+
+--- Primera línea de un archivo como nombre de perfil; nil si no existe o está vacío.
 ---@param path string
 ---@return string?
-local function read_first_line(path)
+local function read_name(path)
     local file = io.open(path, "r")
     if not file then
         return nil
     end
     local line = file:read("l")
     file:close()
-    return line
+    return clean(line)
+end
+
+--- Carpeta de la configuración que se está cargando (la que contiene lib/host.lua): así el archivo `host` viaja
+--- con ella, también en las pruebas con otro HOME o con `Hyprland -c`.
+---@return string?
+local function config_dir()
+    return debug.getinfo(1, "S").source:match("^@(.*)/lib/host%.lua$")
 end
 
 --- Carga hosts/<name>.lua. Si no existe devuelve nil sin ruido; si existe pero falla, avisa.
@@ -45,8 +68,8 @@ end
 
 ---@return string
 function host.name()
-    local name = os.getenv("HYPR_HOST") or read_first_line("/etc/hostname") or FALLBACK
-    return (name:gsub("%s+", ""))
+    local dir = config_dir()
+    return clean(os.getenv("HYPR_HOST")) or (dir and read_name(dir .. "/host")) or read_name("/etc/hostname") or FALLBACK
 end
 
 local profile ---@type HostProfile?
