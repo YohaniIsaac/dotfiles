@@ -97,6 +97,9 @@ discord
 spotify-launcher
 libreoffice-still
 nautilus
+# Menú de aplicaciones para kio y las apps de KDE fuera de Plasma ("Abrir con" sale vacío sin él): lo usa
+# XDG_MENU_PREFIX=arch- de hypr/config/env.lua. Tras instalarlo: XDG_MENU_PREFIX=arch- kbuildsycoca6 --noincremental
+archlinux-xdg-menu
 papers
 yazi
 resvg
