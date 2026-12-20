@@ -9,10 +9,10 @@ Hyprland 0.57 solo lee `hyprland.lua`, que hace `require` de los módulos de `~/
 | Ruta | Qué hay |
 |---|---|
 | `config/` | Una sección de la configuración por archivo: `env`, `monitors`, `input`, `look` (bordes, espacios y decoración), `animations`, `misc`, `rules` (ventanas y capas, incluido el borde del modo inmersivo), `binds` (los atajos, abajo) y `autostart` ([la lista](../dotfiles/SERVICES.md#procesos-que-lanza-hyprland-no-son-servicios)) |
-| `lib/` | La lógica de los atajos, un módulo por tema: `host` (elige el perfil de la máquina), `workspaces` (workspaces y foco independientes por monitor), `windows` (todo flotante y el popup de yazi), `display` (zoom y animaciones) e `immersive` (modo inmersivo) |
-| `hosts/` | Los monitores y sus roles, un archivo por máquina (`yt-work.lua`, `yt-home.lua`) y `default.lua`. Ver [Varias máquinas](../dotfiles/MACHINES.md#varias-máquinas) |
+| `lib/` | La lógica de los atajos, un módulo por tema: `host` (elige el perfil de la máquina), `palette` (los colores de Matugen, con la paleta por defecto del repo si falta `colors.lua`), `workspaces` (workspaces y foco independientes por monitor), `windows` (todo flotante y el popup de yazi), `display` (zoom y animaciones) e `immersive` (modo inmersivo) |
+| `hosts/` | Los monitores, sus roles y, si hace falta, ajustes de hardware (`config`, el mismo formato que `hl.config`), un archivo por máquina (`yt-work.lua`, `yt-home.lua`) y `default.lua`. Ver [Varias máquinas](../dotfiles/MACHINES.md#varias-máquinas) |
 | `host` | **No trackeado.** Una línea con el nombre del perfil de `hosts/`, para una máquina cuyo hostname no coincide con ninguno |
-| `colors.lua`, `colors.conf` | Colores de Matugen: se generan en cada máquina y **no se trackean** ([Matugen](../matugen/README.md)). `colors.conf` solo lo lee hyprlock |
+| `colors.lua`, `colors.conf` | Colores de Matugen: se generan en cada máquina y **no se trackean** ([Matugen](../matugen/README.md)). Si falta `colors.lua` (un clon nuevo), `lib/palette.lua` usa `matugen/defaults/hypr-colors.lua`. `colors.conf` solo lo lee hyprlock |
 | `hypridle.conf` | Reposo (abajo) |
 | `hyprlock.conf`, `lock-fonts/` | Pantalla de bloqueo: [LOCKSCREEN.md](LOCKSCREEN.md) |
 | `scripts/` | Los scripts (abajo) |
