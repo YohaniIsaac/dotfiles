@@ -215,6 +215,18 @@ def schedule():
     return sorted(times) or None
 
 
+def schedule_since():
+    """Desde cuándo rige el horario actual: la última modificación del archivo del timer. Los disparos
+    esperados anteriores eran de OTRO horario (cambiarlo no es un fallo) y no se contrastan; sin esto, mover
+    las horas llenaba el informe de FALTA falsos durante 30 h. Un reinicio del equipo no la cambia, así que
+    "equipo apagado" se sigue detectando."""
+    path = sh("systemctl", "--user", "show", "claude-warmup.timer", "-p", "FragmentPath").partition("=")[2].strip()
+    try:
+        return dt.datetime.fromtimestamp(os.path.getmtime(path))
+    except OSError:
+        return None
+
+
 def login_expiry():
     """Cuándo vence el login de claude.ai (epoch), leído sin tocar ningún token."""
     cfg = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(HOME, ".claude")
@@ -255,6 +267,7 @@ def report():
     checks = []
     if sched and rows:
         first = rows[0][0]
+        since = schedule_since()
         for back in (2, 1, 0):
             day = now.date() - dt.timedelta(days=back)
             for h, m in sched:
@@ -262,6 +275,8 @@ def report():
                 if not now - dt.timedelta(hours=30) <= due <= now - dt.timedelta(minutes=3):
                     continue
                 if due < first - dt.timedelta(minutes=2):
+                    continue
+                if since and due < since:
                     continue
                 hit = next((r for r in rows if due - dt.timedelta(minutes=2) <= r[0] <= due + dt.timedelta(minutes=20)), None)
                 if hit is None:

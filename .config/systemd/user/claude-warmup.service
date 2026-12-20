@@ -4,7 +4,7 @@ Documentation=file://%h/.config/dotfiles/SERVICES.md
 
 [Service]
 Type=oneshot
-# Lo lanza claude-warmup.timer (05:29, 10:30 y 15:31). El script manda un "ok" a Haiku (la línea de comandos
+# Lo lanza claude-warmup.timer (05:59, 11:00 y 16:01). El script manda un "ok" a Haiku (la línea de comandos
 # y el porqué de cada flag están en ~/.local/bin/claude-warmup), anota el resultado en
 # ~/.local/state/claude-warmup/history.log y, si falla, sale con código 1 y avisa con una notificación.
 # Un ping que cae dentro de una ventana ya abierta no cambia nada. El informe: `claude-warmup`.
