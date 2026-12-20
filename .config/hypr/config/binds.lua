@@ -1,11 +1,14 @@
 -- Atajos de teclado. Cada uno lleva una descripción "Sección: texto": es lo que muestra `Super + /`
--- (scripts/keybindings.sh la lee del compositor con `hyprctl binds -j`).
+-- (scripts/binds-list.sh la lee del compositor con `hyprctl binds -j`).
 local display = require("lib.display")
 local immersive = require("lib.immersive")
 local windows = require("lib.windows")
 local workspaces = require("lib.workspaces")
 
 local TERMINAL = "kitty"
+-- El comando de Brave depende del paquete: `brave-bin` (AUR) instala `brave`, el repositorio oficial de Brave
+-- `brave-browser`. Se lanza el que exista (con el nombre fijo, el atajo fallaba en silencio: aquí solo hay `brave`).
+local BROWSER = "if command -v brave >/dev/null; then exec brave; else exec brave-browser; fi"
 local SCRIPTS = "~/.config/hypr/scripts/"
 local SHOT_DIR = "~/Pictures/Screenshots"
 local SHOT_FILE = SHOT_DIR .. "/$(date +'%Y%m%d_%H%M%S').png"
@@ -44,7 +47,7 @@ end
 local apps = section("Aplicaciones")
 
 apps(mod("Return"), exec(TERMINAL), "Terminal (kitty)")
-apps(mod("B"), exec("brave-browser"), "Navegador (Brave)")
+apps(mod("B"), exec(BROWSER), "Navegador (Brave)")
 apps(mod("Y"), windows.yazi_popup, "Yazi en popup; pulsar otra vez lo conserva en el workspace")
 apps(
     mod("D"),
