@@ -1,6 +1,9 @@
 # Claude
 .claude/
 
+# Hardware lab (app_console): board data, evidence and tools, kept out of git
+/lab/
+
 # Editors
 .vscode/
 .idea/
