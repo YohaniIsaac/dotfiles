@@ -5,8 +5,12 @@
 .config/rofi/colors.rasi
 .config/ags/colors.scss
 
-# --- Por máquina: symlink a hypr/hosts/<hostname>.conf (lo crea machine-setup.sh) ---
+# --- Por máquina: symlink a hypr/hosts/<hostname>.conf (lo crea machine-setup.sh; solo hyprlang) ---
 .config/hypr/host.conf
+
+# --- Por máquina, Hyprland 0.57: nombre del perfil de hypr/hosts/ cuando el hostname no coincide con
+#     ninguno (una línea; lib/host.lua) ---
+.config/hypr/host
 
 # --- Por máquina, pantalla de bloqueo: preset de tipografía activo (symlink a hypr/lock-fonts/, lo
 #     crea lock-font.sh o lock-info.sh prepare) y ciudad del clima (privada: el repo es público) ---
@@ -105,6 +109,15 @@
 .config/spotify/
 .config/vlc/
 .config/xfce4/
+# Archivos rc de KDE: los crean kio, Baloo y los portales y las apps los reescriben solas
+.config/baloofileinformationrc
+.config/dolphinrc
+.config/kconf_updaterc
+.config/kdeglobals
+.config/kiorc
+.config/kservicemenurc
+.config/ktimezonedrc
+.config/ktrashrc
 
 # --- Claude: solo config, no datos de sesión ---
 .claude/backups/
