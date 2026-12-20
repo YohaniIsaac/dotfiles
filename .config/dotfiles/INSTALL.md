@@ -149,9 +149,11 @@ en_US.UTF-8 UTF-8
 
 ```bash
 locale-gen
-echo "LANG=es_CL.UTF-8" > /etc/locale.conf
+echo "LANG=en_US.UTF-8" > /etc/locale.conf
 echo "KEYMAP=la-latin1" > /etc/vconsole.conf
 ```
+
+El sistema va en inglés en todas las máquinas: `xdg-user-dirs` crea las carpetas según el idioma (`Pictures`, `Downloads`…) y los dotfiles usan esas rutas (`~/Pictures/wallpapers`, `~/Pictures/Screenshots`). Con `es_CL` saldrían `Imágenes` y `Descargas`. En una instalación ya hecha en español: `sudo localectl set-locale LANG=en_US.UTF-8`.
 
 ---
 
