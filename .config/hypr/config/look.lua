@@ -1,5 +1,5 @@
 -- Apariencia: espacios y bordes, layout y decoración de las ventanas.
-local colors = require("colors")
+local colors = require("lib.palette")
 
 hl.config({
     general = {

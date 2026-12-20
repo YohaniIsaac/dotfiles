@@ -1,5 +1,5 @@
 -- Reglas de capas y de ventanas. Las reglas se evalúan de arriba abajo y la última que coincide gana.
-local colors = require("colors")
+local colors = require("lib.palette")
 local immersive = require("lib.immersive")
 local windows = require("lib.windows")
 

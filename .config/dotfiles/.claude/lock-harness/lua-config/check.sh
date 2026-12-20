@@ -22,12 +22,6 @@ CFG="${HYPR_CONFIG_DIR:-$HOME/.config/hypr}"
 MODE="${1:-all}"
 TMP="$(mktemp -d)"
 mkdir -p "$TMP/home" "$TMP/xdg" "$TMP/run"; chmod 700 "$TMP/run"
-# colors.lua lo genera Matugen en cada máquina y no va al repo: en un clon recién bajado aún no existe (lo crea
-# machine-setup.sh al iniciar sesión). Para poder probar igual, se prueba una COPIA con los colores por defecto.
-if [ ! -e "$CFG/colors.lua" ] && [ -e "$CFG/../matugen/defaults/hypr-colors.lua" ]; then
-    cp -a "$CFG" "$TMP/cfg" && cp "$CFG/../matugen/defaults/hypr-colors.lua" "$TMP/cfg/colors.lua" && CFG="$TMP/cfg"
-    echo "(sin colors.lua: se prueba una copia con los colores por defecto de matugen/defaults)"
-fi
 pass=0; fail=0
 PIDS="$TMP/pids"; : > "$PIDS"
 started=0
@@ -104,6 +98,28 @@ LUA
     hostcase "un archivo host vacío no cuenta" "$hn $(role_of "$hn") 0" "\n" ""
     hostcase "un perfil que no existe cae en default sin avisar" "ghost D 0" "beta\n" ghost
     hostcase "un perfil roto cae en default y avisa una vez" "broken D 1" "" broken
+
+    section "paleta de colores (lib/palette.lua en un árbol de prueba)"
+    # colors.lua lo genera Matugen y no va al repo: en un clon recién bajado no existe, y la config debe cargar igual.
+    local P="$TMP/palettetree"
+    mkdir -p "$P/hypr/lib" "$P/matugen/defaults"
+    cp "$CFG/lib/palette.lua" "$P/hypr/lib/palette.lua"
+    printf 'return { primary = "default" }\n' > "$P/matugen/defaults/hypr-colors.lua"
+    palettecase() { # descripción, esperado "color avisos", contenido de colors.lua ("" = sin archivo)
+        rm -f "$P/hypr/colors.lua"; [ -n "$3" ] && printf '%b' "$3" > "$P/hypr/colors.lua"
+        local got
+        got=$(env -i PATH=/usr/bin lua5.5 - "$P/hypr" <<'LUA'
+package.path = arg[1] .. "/?.lua;" .. package.path
+local notes = 0
+hl = { notification = { create = function() notes = notes + 1 end } }
+print(require("lib.palette").primary .. " " .. notes)
+LUA
+)
+        expect "$1" "$2" "$got"
+    }
+    palettecase "sin colors.lua: la paleta por defecto, sin avisar" "default 0" ""
+    palettecase "con colors.lua: la de la máquina" "machine 0" 'return { primary = "machine" }\n'
+    palettecase "un colors.lua roto: la de por defecto y avisa una vez" "default 1" 'return {{{\n'
 
     section "lógica de lib/ (hl simulado con estado)"
     for p in "" yt-home default; do
