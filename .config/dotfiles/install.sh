@@ -14,8 +14,9 @@ yay -S --needed --noconfirm noto-fonts noto-fonts-emoji
 echo "==> Installing packages..."
 parse_packages "$PACKAGES" | yay -S --needed -
 
-# Per-machine files that are not in git: hypr/host.conf (by hostname) and the default
-# Matugen colors (from groot_1.jpg). Only creates what is missing.
+# Per-machine files that are not in git: the default Matugen colors (from groot_1.jpg) and, for Hyprland
+# <= 0.56 only, hypr/host.conf (by hostname). Only creates what is missing. With 0.57 (Lua) the monitor
+# profile is picked at load time by hypr/lib/host.lua (hosts/<hostname>.lua).
 echo "==> Machine setup..."
 bash "$HOME/.config/hypr/scripts/machine-setup.sh"
 

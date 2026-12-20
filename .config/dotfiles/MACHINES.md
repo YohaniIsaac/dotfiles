@@ -13,9 +13,9 @@ Una sola config y un solo repo para todas las laptops. La llave es el **hostname
 - El dashboard de Neovim solo muestra los proyectos que existen en esa máquina.
 - Rutas relativas o con `~`, nunca `/home/yt/…`.
 
-**2. Un archivo por máquina** para lo que no se puede detectar: los monitores. `~/.config/hypr/hosts/<hostname>.conf` define la disposición y los roles `$mon1/$mon2/$mon3`. `workspace.conf` y los atajos F1–F3 usan esas variables, y `workspace-nav.sh`, `init-workspaces.sh`, `toggle-main-monitors.sh` y la barra le preguntan a Hyprland qué bloque de workspaces tiene cada monitor (`hyprctl workspacerules -j`, en `hypr/scripts/lib-monitors.sh`). No hay nombres de monitor escritos a mano fuera de `hosts/`.
+**2. Un archivo por máquina** para lo que no se puede detectar: los monitores. `~/.config/hypr/hosts/<hostname>.lua` es una tabla `{ monitors, roles }` (datos, sin lógica): la disposición y qué monitor cumple cada rol (en orden: el 1.º es el principal, con los workspaces 1–10 y `Super + F1`; el 2.º, 11–20 y `F2`; el 3.º, 21–30 y `F3`). Hyprland elige el perfil con `lib/host.lua`, en este orden: `$HYPR_HOST` (para probar otra máquina), el archivo `~/.config/hypr/host` (una línea con el nombre del perfil; **no va a git**), el hostname y, si ninguno tiene archivo, `default.lua` (todo automático). Los atajos de workspaces y foco y la barra le preguntan a Hyprland qué bloque tiene cada monitor (`hyprctl workspacerules -j`). No hay nombres de monitor escritos a mano fuera de `hosts/`. La config es Lua: pide Hyprland 0.57 o más (los `.conf` que quedan en `hypr/` son de la 0.56).
 
-`~/.config/hypr/scripts/machine-setup.sh` enlaza `hosts/<hostname>.conf` como `hypr/host.conf` (o `hosts/default.conf` si esa máquina todavía no tiene archivo) y pone los colores por defecto de Matugen. Solo crea lo que falta; lo llaman `install.sh` y el autostart. Si cambias el hostname o creas el archivo de una máquina: `machine-setup.sh --force`.
+`~/.config/hypr/scripts/machine-setup.sh` pone los colores por defecto de Matugen (el perfil ya no necesita enlace). Solo crea lo que falta; lo llaman `install.sh` y el autostart.
 
 **Identidad de git:** la global (`~/.gitconfig`) es la de Innovex, en todas las máquinas. En cada repo personal se configura a mano:
 
@@ -28,11 +28,12 @@ git config user.email yohani.tripai.yt@gmail.com
 
 ```bash
 sudo hostnamectl set-hostname yt-home    # y cambia el nombre en /etc/hosts (paso 12)
-cp ~/.config/hypr/hosts/default.conf ~/.config/hypr/hosts/yt-home.conf   # si no existe
-nvim ~/.config/hypr/hosts/yt-home.conf   # monitores según `hyprctl monitors`
-~/.config/hypr/scripts/machine-setup.sh --force
-dotfiles add .config/hypr/hosts/yt-home.conf && dotfiles commit -m "hypr: monitores de yt-home"
+cp ~/.config/hypr/hosts/default.lua ~/.config/hypr/hosts/yt-home.lua   # si no existe
+nvim ~/.config/hypr/hosts/yt-home.lua    # monitores según `hyprctl monitors`; Hyprland se recarga al guardar
+dotfiles add .config/hypr/hosts/yt-home.lua && dotfiles commit -m "hypr: monitores de yt-home"
 ```
+
+¿Sin cambiar el hostname (una laptop que aún se llama `arch`, una VM)? `echo yt-home > ~/.config/hypr/host` fija el perfil de esa máquina; el archivo no va a git, así que no arrastra a las demás. Es lo que usa esta laptop, que sigue llamándose `arch` y usa el perfil `yt-work`.
 
 > Cambia el hostname justo antes de reiniciar. Brave, Discord y Spotify guardan el hostname en el lock de su perfil (`SingletonLock` → `arch-<pid>`). Si cambia con ellas abiertas, al abrir un link o relanzarlas creen que el perfil está en uso "en otro computador" hasta que las cierres y las vuelvas a abrir.
 
@@ -63,4 +64,4 @@ Y esto es **específico de esta laptop**. No lo copies tal cual; revísalo:
 
 - **Parámetros del kernel** en `/etc/default/grub` (`i915.enable_psr=0 intel_idle.max_cstate=1 pcie_aspm=off nvme_core.default_ps_max_latency_us=0`) y `/etc/systemd/logind.conf.d/no-suspend.conf` (ignora cerrar la tapa). Son mitigaciones para los cuelgues de este hardware y gastan más batería. No están en el repo a propósito.
 - **Suspensión desactivada** en `hypr/hypridle.conf`: aquí `systemctl suspend` cuelga en s2idle. En otra máquina puedes volver a activarla descomentando el bloque `listener` del final.
-- **Monitores**: van en `hypr/hosts/<hostname>.conf` (paso 24 y [Varias máquinas](#varias-máquinas)).
+- **Monitores**: van en `hypr/hosts/<hostname>.lua` (paso 24 y [Varias máquinas](#varias-máquinas)). Los conectores (`HDMI-A-1`, `DP-1`) cambian si se cambian los cables: tras moverlos, `hyprctl monitors` dice cuál es cuál.

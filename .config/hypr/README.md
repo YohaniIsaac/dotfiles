@@ -4,36 +4,32 @@ El compositor y lo que gira a su alrededor: atajos, reposo, pantalla de bloqueo 
 
 ## Archivos
 
-`hyprland.conf` solo hace `source` de los demás archivos de `~/.config/hypr/`:
+Hyprland 0.57 solo lee `hyprland.lua`, que hace `require` de los módulos de `~/.config/hypr/` en orden. Los `.conf` de esta carpeta que no son de hyprlock ni de hypridle (`hyprland.conf`, `keybindings.conf`…) son de la 0.56 y se borran al cerrar la migración.
 
-| Archivo | Qué hay |
+| Ruta | Qué hay |
 |---|---|
-| `host.conf` | Enlace (**no trackeado**) a `hosts/<hostname>.conf`: la disposición de los monitores de esta máquina y sus roles `$mon1/$mon2/$mon3`. Lo crea `scripts/machine-setup.sh` |
-| `hosts/` | Un archivo por máquina (`yt-work.conf`, `yt-home.conf`) y `default.conf`. Ver [Varias máquinas](../dotfiles/MACHINES.md#varias-máquinas) |
-| `colors.conf` | Colores de Matugen: se genera en cada máquina y **no se trackea** ([Matugen](../matugen/README.md)) |
-| `autostart.conf` | Lo que se lanza al iniciar sesión (`exec-once`): [la lista](../dotfiles/SERVICES.md#procesos-que-lanza-hyprland-no-son-servicios) |
-| `keybindings.conf` | Los atajos de teclado (abajo) |
-| `workspace.conf` | Los workspaces 1–30 repartidos entre los monitores según los roles de `host.conf` |
-| `window.conf`, `decoration.conf`, `layout.conf`, `animation.conf`, `windowrules.conf` | Bordes y espacios, decoración (esquinas, sombra, blur y atenuado de las ventanas sin foco), layout (dwindle y master), animaciones y reglas de ventanas (incluida la del color del borde en el modo inmersivo) |
-| `keyboard.conf`, `cursor.conf`, `environment.conf`, `misc.conf`, `custom.conf` | Teclado (`latam`), cursor, variables de entorno, opciones varias y ajustes propios |
+| `config/` | Una sección de la configuración por archivo: `env`, `monitors`, `input`, `look` (bordes, espacios y decoración), `animations`, `misc`, `rules` (ventanas y capas, incluido el borde del modo inmersivo), `binds` (los atajos, abajo) y `autostart` ([la lista](../dotfiles/SERVICES.md#procesos-que-lanza-hyprland-no-son-servicios)) |
+| `lib/` | La lógica de los atajos, un módulo por tema: `host` (elige el perfil de la máquina), `workspaces` (workspaces y foco independientes por monitor), `windows` (todo flotante y el popup de yazi), `display` (zoom y animaciones) e `immersive` (modo inmersivo) |
+| `hosts/` | Los monitores y sus roles, un archivo por máquina (`yt-work.lua`, `yt-home.lua`) y `default.lua`. Ver [Varias máquinas](../dotfiles/MACHINES.md#varias-máquinas) |
+| `host` | **No trackeado.** Una línea con el nombre del perfil de `hosts/`, para una máquina cuyo hostname no coincide con ninguno |
+| `colors.lua`, `colors.conf` | Colores de Matugen: se generan en cada máquina y **no se trackean** ([Matugen](../matugen/README.md)). `colors.conf` solo lo lee hyprlock |
 | `hypridle.conf` | Reposo (abajo) |
 | `hyprlock.conf`, `lock-fonts/` | Pantalla de bloqueo: [LOCKSCREEN.md](LOCKSCREEN.md) |
 | `scripts/` | Los scripts (abajo) |
+
+Para probar un cambio sin tocar la sesión: `~/.config/dotfiles/.claude/lock-harness/lua-config/check.sh` (sintaxis, `--verify-config` con cada perfil y un Hyprland 0.57 anidado; ver el README del arnés).
 
 ## Scripts
 
 | Script | Qué hace |
 |---|---|
-| `machine-setup.sh` | Prepara lo propio de cada máquina que no está en git (el enlace `host.conf` y los colores por defecto de Matugen). Lo llaman `install.sh` y el autostart; `--force` vuelve a elegir |
+| `machine-setup.sh` | Prepara lo propio de cada máquina que no está en git: los colores por defecto de Matugen (y, con hyprlang, el enlace `host.conf`). Lo llaman `install.sh` y el autostart |
 | `start-bar.sh` | Lanza la barra de AGS de forma segura al iniciar sesión ([Barra](../ags/README.md)) |
 | `lock.sh`, `lock-info.sh`, `lock-dim.sh`, `lock-font.sh` | Pantalla de bloqueo: bloqueo sin zombis, sus datos, el brillo y las tipografías ([LOCKSCREEN.md](LOCKSCREEN.md)) |
+| `dpms.sh` | Enciende y apaga las pantallas para hypridle, con la sintaxis de Lua y, si el compositor es el 0.56, la de hyprlang |
 | `restore-wallpaper.sh` | Arranca `awww` y pone el último wallpaper elegido |
 | `wallpaperSelect.sh`, `color-swatch.py` | El selector de wallpaper y colores con Matugen (`Super + W`) |
-| `init-workspaces.sh`, `workspace-nav.sh`, `toggle-main-monitors.sh`, `focus-within-monitor.sh`, `lib-monitors.sh` | Workspaces y foco independientes por monitor (`lib-monitors.sh` les dice qué bloque de workspaces tiene cada monitor) |
-| `keybindings.sh` | Muestra la lista de atajos (`Super + /`) |
-| `toggle-animations.sh` | Activa o desactiva las animaciones (`Super + Shift + A`) |
-| `toggle-immersive.sh` | Modo inmersivo del workspace (`Super + Shift + F`): sin gaps, sombras, esquinas redondeadas ni barra, con un borde de 1 px (`IMMERSIVE_BORDER`) que solo se ve en la ventana con foco (acento) y es negro en las demás; sigue siendo mosaico y se puede redimensionar. Etiqueta con `immersive` las ventanas del workspace y los colores salen de la regla `immersive-frame` de `windowrules.conf`. Oculta la barra con `ags request immersive`. `--reapply` lo rehace tras recargar Hyprland, que borra las reglas de workspace (y se recarga solo al guardar cualquier `.conf`) |
-| `yazi-popup.sh` | Yazi como popup (`Super + Y`). 1.ª pulsación: ventana flotante y centrada (clase `yazi-popup`, tamaño y posición en la regla `yazi-popup` de `windowrules.conf`). 2.ª, con el popup abierto en este workspace: lo pasa a mosaico y le pone la etiqueta `yazi-kept`, así que ya no cuenta como temporal. 3.ª: abre uno nuevo. Fija `EDITOR`, `VISUAL` y `PATH`, porque un `exec` de Hyprland no hereda lo que exporta `.zshrc` (sin eso yazi no abría ningún archivo) |
+| `binds-list.sh` | Muestra la lista de atajos (`Super + /`): lee los atajos registrados en el compositor (`hyprctl binds -j`) con la descripción de cada uno en `config/binds.lua`. `--print` la imprime |
 | `wlogout.sh` | El menú de salida, centrado en el monitor con foco |
 
 ## Atajos de teclado principales
@@ -47,10 +43,9 @@ El compositor y lo que gira a su alrededor: atajos, reposo, pantalla de bloqueo 
 | `Super + Enter` | Terminal (Kitty) |
 | `Super + D` | Lanzador (Rofi) |
 | `Super + B` | Brave |
-| `Super + Y` | Yazi en un popup flotante y centrado (75 % × 80 % del monitor); pulsarla otra vez lo **conserva**: pasa a mosaico en el workspace y deja de ser un popup temporal (`scripts/yazi-popup.sh`) |
+| `Super + Y` | Yazi en un popup flotante y centrado (75 % × 80 % del monitor); pulsarla otra vez lo **conserva**: pasa a mosaico en el workspace y deja de ser un popup temporal (`lib/windows.lua`) |
 | `Super + W` | Selector de wallpaper y colores |
 | `Super + V` | Historial del portapapeles |
-| `Ctrl + Tab` | Selector de ventanas (wofi) |
 
 ### Ventanas
 
@@ -59,9 +54,9 @@ El compositor y lo que gira a su alrededor: atajos, reposo, pantalla de bloqueo 
 | `Super + Q` | Cerrar ventana |
 | `Super + Shift + Q` | Matar el proceso de la ventana |
 | `Super + F` / `Super + M` | Pantalla completa / maximizar |
-| `Super + Shift + F` | Modo inmersivo del workspace (mosaico sin gaps ni barra; borde fino solo en la ventana con foco) |
+| `Super + Shift + F` | Modo inmersivo del workspace (`lib/immersive.lua`): mosaico sin gaps, sombras, esquinas redondeadas ni barra, con un borde de 1 px que solo se ve en la ventana con foco (acento; negro en las demás). Etiqueta con `immersive` las ventanas del workspace, oculta la barra con `ags request immersive` y se rehace solo al recargar Hyprland, que borra las reglas de workspace |
 | `Super + T` | Alternar flotante |
-| `Super + Shift + T` | Todo el workspace flotante |
+| `Super + Shift + T` | Todo el workspace flotante (también las ventanas que se abran después) |
 | `Super + h/j/k/l` | Mover el foco (sin salir del monitor) |
 | `Super + Alt + h/j/k/l` | Intercambiar ventanas |
 | `Super + Ctrl + h/j/k/l` | Redimensionar |
@@ -75,10 +70,11 @@ El compositor y lo que gira a su alrededor: atajos, reposo, pantalla de bloqueo 
 |---|---|
 | `Super + 1–0` | Workspace 1–10 del monitor activo |
 | `Super + Shift + 1–0` | Mover ventana a ese workspace |
-| `Super + Tab` | Alternar el foco entre DP-1 y HDMI-A-1 |
-| `Super + F1 / F2 / F3` | Enfocar SAC / ASUS / laptop |
+| `Super + Tab` | Alternar el foco entre los dos monitores principales |
+| `Super + F1 / F2 / F3` | Enfocar el monitor del rol 1 / 2 / 3 (en yt-work: SAC / ASUS / laptop) |
 | `Super + Shift + F1 / F2 / F3` | Mover ventana a ese monitor |
 | `Super + Ctrl + W` | Reparar workspaces (si quedaron en el monitor equivocado) |
+| Rueda sobre los puntos de workspace de la barra | Workspace anterior / siguiente del monitor |
 
 ### Sistema
 
@@ -95,8 +91,8 @@ El compositor y lo que gira a su alrededor: atajos, reposo, pantalla de bloqueo 
 
 ## Reposo y bloqueo
 
-Hypridle (`hypridle.conf`) bloquea la sesión a los 15 minutos sin uso (`loginctl lock-session`, que llega a `scripts/lock.sh`), apaga las pantallas a los 30 (`dpms off`; al volver las enciende) y **no suspende**: aquí `systemctl suspend` cuelga en s2idle (el bloque `listener` del final, comentado, es para volver a activarlo en otra máquina). Hypridle no recarga solo su config: `pkill -x hypridle; hyprctl dispatch exec hypridle`. El bloqueo en sí: [LOCKSCREEN.md](LOCKSCREEN.md).
+Hypridle (`hypridle.conf`) bloquea la sesión a los 15 minutos sin uso (`loginctl lock-session`, que llega a `scripts/lock.sh`), apaga las pantallas a los 30 (`scripts/dpms.sh off`; al volver las enciende) y **no suspende**: aquí `systemctl suspend` cuelga en s2idle (el bloque `listener` del final, comentado, es para volver a activarlo en otra máquina). Hypridle no recarga solo su config: `pkill -x hypridle; hyprctl dispatch 'hl.dsp.exec_cmd("hypridle")'`. El bloqueo en sí: [LOCKSCREEN.md](LOCKSCREEN.md).
 
 ## Monitores y workspaces
 
-Cada máquina define sus monitores en `hosts/<hostname>.conf` y qué monitor cumple cada rol; cómo configurarlos y cómo agregar una máquina nueva: [paso 24 de la instalación](../dotfiles/INSTALL.md#24-configurar-monitores) y [Varias máquinas](../dotfiles/MACHINES.md#varias-máquinas). `Super + 1–0` va al workspace N del monitor activo (`scripts/workspace-nav.sh`).
+Cada máquina define sus monitores y qué monitor cumple cada rol en `hosts/<hostname>.lua`; cómo configurarlos y cómo agregar una máquina nueva: [paso 24 de la instalación](../dotfiles/INSTALL.md#24-configurar-monitores) y [Varias máquinas](../dotfiles/MACHINES.md#varias-máquinas). `Super + 1–0` va al workspace N del monitor activo (`lib/workspaces.lua`).

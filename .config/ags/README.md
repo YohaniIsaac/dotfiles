@@ -58,7 +58,8 @@ Cada popup cuelga de su píldora como **una sola silueta con un solo marco**: la
 | Archivo | Qué hay |
 |---|---|
 | `app.ts` | Punto de entrada: crea una barra por monitor y registra los popups; atiende `ags request popup <nombre> [monitor]` e `ags request immersive [id…]` |
-| `widget/immersive.ts` | Modo inmersivo: oculta la barra de cada monitor mientras su workspace activo esté en la lista (lo envía `~/.config/hypr/scripts/toggle-immersive.sh`) |
+| `widget/immersive.ts` | Modo inmersivo: oculta la barra de cada monitor mientras su workspace activo esté en la lista (lo envía `lib/immersive.lua` de Hyprland, con `ags request immersive`) |
+| `widget/hyprctl.ts` | Las órdenes de la barra al compositor (ir a un workspace, la rueda, lanzar el bloqueo): detecta una vez si Hyprland usa Lua (0.57, `hyprctl eval`) o hyprlang (0.56) y envía con la sintaxis que toque |
 | `widget/bars/BottomBar.tsx` | La barra (el nombre quedó de cuando estaba abajo): workspaces, reloj, píldora de Spotify, módulos del sistema |
 | `widget/Popup.tsx` | Ventana layer-shell de los popups, su colocación y el marco único con la píldora; `togglePopup`, `openPopup` |
 | `widget/popupShape.ts` | Dibujo (Cairo) del marco: píldora, cuello y tarjeta, con su borde y su glow |

@@ -53,10 +53,10 @@ Josefin Sans y Oxygen Mono no vienen de ningún paquete: `lock-font.sh` las baja
 **Si hyprlock muere con la sesión bloqueada** (pantalla "lockscreen app died"), desde otro TTY (`Ctrl + Alt + F3`):
 
 ```bash
-hyprctl --instance 0 dispatch exec ~/.config/hypr/scripts/lock.sh
+hyprctl --instance 0 dispatch 'hl.dsp.exec_cmd("~/.config/hypr/scripts/lock.sh")'
 ```
 
-`misc:allow_session_lock_restore = true` ya está en `misc.conf` para eso, y `lock.sh` relanza hyprlock aunque el compositor siga diciendo "bloqueado" (sin cliente de bloqueo, `hyprctl locked` sigue en `true`). El desbloqueo de emergencia es `pkill -USR1 hyprlock`.
+`misc:allow_session_lock_restore = true` ya está en `config/misc.lua` para eso, y `lock.sh` relanza hyprlock aunque el compositor siga diciendo "bloqueado" (sin cliente de bloqueo, `hyprctl locked` sigue en `true`). El desbloqueo de emergencia es `pkill -USR1 hyprlock`.
 
 **Retocar el diseño:** las trampas de hyprlock (bloques en varias líneas, `font_size` en puntos, medidas en píxeles físicos, opciones que ya no existen, texturas compartidas entre etiquetas iguales) están en [`.config/dotfiles/.claude/CLAUDE.md`](../dotfiles/.claude/CLAUDE.md), y para probar cambios sin bloquear tu sesión hay un arnés en [`.config/dotfiles/.claude/lock-harness/`](../dotfiles/.claude/lock-harness/README.md).
 

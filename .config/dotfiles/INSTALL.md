@@ -354,21 +354,19 @@ hypr-generate-colors-wallpapers
 
 ### 24. Configurar monitores
 
-Los monitores de cada máquina están en `~/.config/hypr/hosts/<hostname>.conf` (`yt-work.conf`, `yt-home.conf`). `install.sh` ya enlazó el de esta máquina como `~/.config/hypr/host.conf`. Identifica los nombres de tus monitores y ajusta ese archivo:
+Los monitores de cada máquina están en `~/.config/hypr/hosts/<hostname>.lua` (`yt-work.lua`, `yt-home.lua`). Hyprland elige el de esta máquina por su hostname; sin archivo para ese nombre usa `default.lua` (todo automático, solo funciona bien con la laptop). Identifica los nombres de tus monitores y ajusta ese archivo:
 
 ```bash
 hyprctl monitors
 ```
 
-Cada archivo define la disposición (`monitor = …`) y qué monitor cumple cada rol:
+Cada archivo define la disposición (`monitors`) y qué monitor cumple cada rol (`roles`, en orden):
 
-```bash
-$mon1 = HDMI-A-1   # workspaces 1–10 y Super + F1
-$mon2 = eDP-1      # workspaces 11–20 y Super + F2
-$mon3 = none       # workspaces 21–30 y Super + F3 ("none" si no hay)
+```lua
+roles = { "HDMI-A-1", "eDP-1" },   -- 1.º: workspaces 1–10 y Super + F1 · 2.º: 11–20 y F2 · 3.º: 21–30 y F3
 ```
 
-Para una máquina nueva, copia `hosts/default.conf` como `hosts/<hostname>.conf`, ajústalo y corre `~/.config/hypr/scripts/machine-setup.sh --force`. Detalles en [Varias máquinas](MACHINES.md#varias-máquinas).
+Para una máquina nueva, copia `hosts/default.lua` como `hosts/<hostname>.lua` y ajústalo (Hyprland se recarga al guardar). Si el hostname no coincide con ningún perfil, escribe el nombre del perfil en `~/.config/hypr/host`. Detalles en [Varias máquinas](MACHINES.md#varias-máquinas).
 
 ---
 
