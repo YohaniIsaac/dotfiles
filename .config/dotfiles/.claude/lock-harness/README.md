@@ -15,6 +15,7 @@ cd ~/.config/dotfiles/.claude/lock-harness
 LOCK_SH=/ruta/lock.sh ./locktest.sh                       # lo mismo con una copia de lock.sh (usa los scripts hermanos de su carpeta)
 ./cpu.sh ~/.config/hypr/hyprlock.conf 30                  # CPU de hyprlock + hijos (ms por segundo) con esa config, 30 s
 ./dimtest.sh                                              # pruebas de lock-dim.sh (brillo de la laptop, monitores DDC y filtro) con falsos; no necesita el anidado
+./bars-hotplug.sh [dir-de-ags]                             # la barra de AGS sigue a los monitores: una por salida tras quitar y poner salidas virtuales (hotplug), parpadeos, popups, inmersivo y fugas; ~2 min. Levanta el anidado si hace falta
 ./vclick-build.sh                                         # compila vclick, un puntero virtual con clic para el anidado (ver abajo)
 ./harness-down.sh
 ```
