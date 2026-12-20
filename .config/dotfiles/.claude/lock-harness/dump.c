@@ -32,6 +32,7 @@ int pam_authenticate(pam_handle_t *h, int flags) {
     return 0;
 }
 int pam_end(pam_handle_t *h, int status) { (void)h; (void)status; return 0; }
+int pam_set_item(pam_handle_t *h, int item_type, const void *item) { (void)h; (void)item_type; (void)item; return 0; }   // hyprlock 0.9.8
 int dump_pam_is_stubbed(void) { return 1; }   // marca para la comprobación previa de shot.sh
 
 // ── Instrumentación de llamadas GL (solo con DUMP_STATS) ─────────────────────────────────────

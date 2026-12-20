@@ -25,6 +25,14 @@ if [ -s "$W/wl" ] && [ -S "$XDG_RUNTIME_DIR/$(cat "$W/wl")" ]; then echo "ya est
 
 gcc -O2 -fPIC -shared -o "$W/dump.so" "$SRC/dump.c" -lEGL -lGLESv2 -ldl || exit 1
 
+# Cada función de PAM que importe hyprlock debe estar sustituida por dump.so. Si no, llamaría al libpam REAL con un
+# manejador falso (hyprlock 0.9.8 empezó a usar pam_set_item y se cayó con SIGSEGV) o, peor, hablaría con el PAM de
+# verdad. Cuando falte alguna: agregarla a dump.c.
+missing=$(comm -23 \
+    <(nm -D "$(command -v hyprlock)" | awk '$1 == "U" && $2 ~ /^pam_/ { sub(/@.*/, "", $2); print $2 }' | sort -u) \
+    <(nm -D "$W/dump.so" | awk '$2 == "T" && $3 ~ /^pam_/ { print $3 }' | sort -u))
+[ -z "$missing" ] || { echo "ABORTO: hyprlock usa funciones de PAM que dump.so no sustituye: $(echo $missing)" >&2; exit 1; }
+
 conf="${HARNESS_CONFIG:-$W/hyprland.lua}"
 if [ -z "${HARNESS_CONFIG:-}" ]; then
   cat > "$conf" <<'EOF'
