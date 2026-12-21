@@ -5,10 +5,7 @@
 .config/rofi/colors.rasi
 .config/ags/colors.scss
 
-# --- Por máquina: symlink a hypr/hosts/<hostname>.conf (lo crea machine-setup.sh; solo hyprlang) ---
-.config/hypr/host.conf
-
-# --- Por máquina, Hyprland 0.57: nombre del perfil de hypr/hosts/ cuando el hostname no coincide con
+# --- Por máquina, Hyprland: nombre del perfil de hypr/hosts/ cuando el hostname no coincide con
 #     ninguno (una línea; lib/host.lua) ---
 .config/hypr/host
 
@@ -19,6 +16,10 @@
 
 # --- Por máquina, adb.service: celular que reconecta por Wi-Fi (IP de la red local: el repo es público) ---
 .config/adb/device.conf
+
+# --- Por máquina, las carpetas de usuario (Desktop, Downloads…): las genera xdg-user-dirs-update al iniciar sesión ---
+.config/user-dirs.dirs
+.config/user-dirs.locale
 
 # --- Historia y runtime ---
 .bash_history
@@ -123,6 +124,7 @@
 .config/kservicemenurc
 .config/ktimezonedrc
 .config/ktrashrc
+.config/kwalletrc
 
 # --- Claude: solo config, no datos de sesión ---
 .claude/backups/
