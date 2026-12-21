@@ -100,6 +100,11 @@ def conf_options(path):
 INTENTIONAL = {
     "master:new_status": "el layout master no se usa (general:layout = dwindle ni hay atajos de master)",
 }
+# Perfiles cuya disposición de monitores en Lua ya no es la del .conf: nombre → por qué.
+PERFILES_APARTE = {
+    "yt-home": "hosts/yt-home.conf es la plantilla vieja; la laptop de la casa ya corre 0.57 y su disposición real, "
+               "validada allí (pantalla externa por EDID, cursor por software), vive solo en hosts/yt-home.lua",
+}
 
 head("opciones efectivas (getoption en el 0.56 vivo y en el 0.57 con el Lua)")
 names = [o["name"] for o in json.loads(hc(REAL, "descriptions", "-j"))]
@@ -310,6 +315,11 @@ for conf in sorted((CONF / "hosts").glob("*.conf")):
 
     lua_mons = [(m["output"], m["mode"], m["position"], str(m["scale"])) for m in d["monitors"]]
     ok_m = [(o, mo, p, num(s)) for o, mo, p, s in mons] == [(o, mo, p, num(s)) for o, mo, p, s in lua_mons]
+    aparte = name in PERFILES_APARTE and not ok_m
+    if aparte:
+        # la disposición del .conf es la plantilla vieja: aquí solo se comparan los roles y los workspaces
+        print(f"  ℹ {name}: monitores distintos a propósito: {PERFILES_APARTE[name]}")
+        ok_m = True
     lua_roles = []
     for r in d["ws_rules"]:
         if r["monitor"] not in lua_roles:
@@ -320,7 +330,8 @@ for conf in sorted((CONF / "hosts").glob("*.conf")):
             ws_conf[str(i * 10 + k + 1)] = (o, k == 0)
     ws_lua = {r["workspace"]: (r["monitor"], bool(r.get("default"))) for r in d["ws_rules"]}
     report(ok_m and ws_conf == ws_lua, f"{name}: {len(mons)} monitores y {len(roles)} roles; "
-           f"monitores {'iguales' if ok_m else 'DISTINTOS'}, workspaces {'iguales' if ws_conf == ws_lua else 'DISTINTOS'}")
+           f"monitores {'aparte (ver arriba)' if aparte else 'iguales' if ok_m else 'DISTINTOS'}, "
+           f"workspaces {'iguales' if ws_conf == ws_lua else 'DISTINTOS'}")
     if not ok_m:
         print(f"      .conf: {mons}\n      Lua:   {lua_mons}")
 
