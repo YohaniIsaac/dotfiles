@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# check.sh [static|nested|parity|all] — Comprueba la configuración Lua de Hyprland (~/.config/hypr). Sale con código 1 si algo falla.
+# check.sh [static|nested|all] — Comprueba la configuración Lua de Hyprland (~/.config/hypr). Sale con código 1 si algo falla.
 #
 #   static   Sin compositor: sintaxis (Lua 5.5), `Hyprland --verify-config` aislado con cada perfil de hosts/, la config
 #            ejecutada con un `hl` simulado y los globales prohibidos (mock_dump.lua), las pruebas de la lógica de lib/
@@ -8,9 +8,6 @@
 #            (kitty con --config NONE y clase check-*, cerradas por PID), comprueba atajos, workspaces por monitor, foco, modo
 #            inmersivo, popup de yazi, reglas, zoom y recarga, y lo cierra. Tarda ~1 min. Se niega si ya hay un anidado
 #            levantado (lo usará otra prueba): ciérralo antes con harness-down.sh.
-#   parity   Solo mientras existan los .conf de Hyprland ≤ 0.56 y la sesión viva sea esa: levanta el anidado con el Lua y
-#            compara su efecto con el del compositor vivo (parity.py: opciones, atajos, workspaces, animaciones, env, exec
-#            y perfiles). No forma parte de `all`. Se borra con los .conf.
 #   all      static y nested (por defecto).
 #
 # Cuándo correrlo: tras editar ~/.config/hypr/**.lua y tras cada actualización de Hyprland. `--verify-config` EJECUTA el Lua
@@ -287,31 +284,11 @@ LUA
     expect "  y las salidas siguen en su sitio (la de la ventana, desactivada)" "3" "$(hc monitors -j | jq length)"
 }
 
-# ---------------------------------------------------------------------------------------------------------------- parity
-parity() {
-    local W="${LOCK_HARNESS_DIR:-${XDG_RUNTIME_DIR:?}/lock-harness}"
-    [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] || { echo "hay que correrlo dentro de una sesión de Hyprland"; fail=$((fail + 1)); return; }
-    if [ -s "$W/sig" ] && [ -S "$XDG_RUNTIME_DIR/$(cat "$W/wl" 2>/dev/null)" ]; then
-        echo "ya hay un anidado levantado: ciérralo con $HARNESS/harness-down.sh y repite"; fail=$((fail + 1)); return
-    fi
-    case "$PATH" in *" "*) echo "PATH con espacios: no se puede pasar al anidado"; fail=$((fail + 1)); return;; esac
-    : > "$TMP/notify.log"; : > "$TMP/ags.log"
-    (cd "$HARNESS" && HARNESS_CONFIG="$HERE/hyprland.lua" HARNESS_OUTPUTS=3 \
-        HARNESS_ENV="HYPR_HOST=nested HYPR_IMMERSIVE_STATE=$TMP/imm PATH=$HARNESS/stub:$PATH FAKE_NOTIFY_LOG=$TMP/notify.log FAKE_AGS_LOG=$TMP/ags.log" \
-        ./harness-up.sh >/dev/null 2>&1) || { echo "no se pudo levantar el anidado"; fail=$((fail + 1)); return; }
-    started=1
-    local SIG; SIG=$(cat "$W/sig")
-    [ "$SIG" != "$HYPRLAND_INSTANCE_SIGNATURE" ] || { echo "ABORTO: el anidado es la sesión real"; fail=$((fail + 1)); return; }
-    section "paridad con la sesión viva (parity.py)"
-    if python3 -I "$HERE/parity.py" "$SIG"; then pass=$((pass + 1)); else fail=$((fail + 1)); fi
-}
-
 case "$MODE" in
     static) static ;;
     nested) nested ;;
-    parity) parity ;;
     all)    static; nested ;;
-    *)      echo "uso: ${0##*/} [static|nested|parity|all]"; exit 2 ;;
+    *)      echo "uso: ${0##*/} [static|nested|all]"; exit 2 ;;
 esac
 echo
 echo "$pass correctas, $fail fallos"

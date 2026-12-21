@@ -53,10 +53,7 @@ LOCK_SH=/ruta/lock.sh ./locktest.sh                       # lo mismo con una cop
   (`logic_test.lua`) y lua-language-server contra los stubs. `nested` (~15 s): levanta el anidado con esta config, abre ventanas
   de prueba propias (`kitty --config NONE`, clase `check-*`, cerradas por PID) y comprueba atajos, workspaces por monitor, foco,
   modo inmersivo, popup de yazi, reglas, zoom y recarga contra el compositor real. Córrelo tras editar `~/.config/hypr/**.lua` y
-  tras cada actualización de Hyprland; se niega si ya hay un anidado levantado. `check.sh parity` (aparte, solo mientras
-  existan los `.conf` y la sesión viva sea la 0.56) levanta el anidado y corre `parity.py`, que compara su efecto con el del
-  compositor vivo: las 353 opciones con `getoption`, atajos, reglas de workspace, animaciones, env, exec y perfiles; lo que el
-  Lua deja fuera a propósito va en su diccionario `INTENTIONAL`.
+  tras cada actualización de Hyprland; se niega si ya hay un anidado levantado.
 - **`HARNESS_ENV` y `env`:** se pasa tal cual a `env … Hyprland`, así que `-u VAR` (quitar una variable) solo vale si va ANTES de
   cualquier `NOMBRE=valor`: `HARNESS_ENV="env -u XDG_CURRENT_DESKTOP HYPR_HOST=nested …"`. Con `systemctl` y
   `dbus-update-activation-environment` falsos al principio del `PATH` se comprobó que el anidado no importa su entorno a systemd

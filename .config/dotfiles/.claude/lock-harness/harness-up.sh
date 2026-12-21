@@ -62,12 +62,9 @@ fi
 conf=$(readlink -f "$conf")
 
 # Lanza un comando en la sesión REAL dentro de un workspace especial oculto y sin robar el foco.
-# Hyprland 0.57 (gestor Lua): `dispatch` recibe una expresión Lua. La 0.56 con hyprlang: despachador clásico `exec`.
-# Se prueba primero la Lua: en la clásica da "Invalid dispatcher" sin efecto alguno.
+# Hyprland 0.57 (gestor Lua): `dispatch` recibe una expresión Lua.
 live_exec() {   # $1 = regla de workspace, $2 = comando
-  local out
-  out=$(hyprctl dispatch "hl.dsp.exec_cmd([==[$2]==], { workspace = [==[$1]==] })" 2>&1)
-  [ "$out" = ok ] || hyprctl dispatch exec "[workspace $1] $2" >/dev/null
+  hyprctl dispatch "hl.dsp.exec_cmd([==[$2]==], { workspace = [==[$1]==] })" >/dev/null
 }
 
 before_hypr=$(ls "$XDG_RUNTIME_DIR/hypr" | sort)

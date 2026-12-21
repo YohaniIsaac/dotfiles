@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # brightnessctl falso para el arnés: una retroiluminación inventada que vive en la carpeta $FAKE_BL
 # (archivos raw y max; max = 21333 como el intel_backlight del portátil). Entiende lo que usan
-# lock-dim.sh y keybindings.conf: -m, -q, -p, -e[K], -n[M], -d DISPOSITIVO, -c CLASE, get | max | set.
+# lock-dim.sh y config/binds.lua: -m, -q, -p, -e[K], -n[M], -d DISPOSITIVO, -c CLASE, get | max | set.
 # El dispositivo se llama fake_backlight (FAKE_BL_NAME lo cambia: dimtest.sh usa intel_backlight).
 # `set` acepta "N" (valor crudo) y "N%" (porcentaje en la curva de -e). Nunca toca /sys.
 import os, sys
