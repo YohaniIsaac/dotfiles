@@ -21,6 +21,12 @@ NAME="bars-hotplug-$$"
 TMP="$(mktemp -d)"
 pass=0; fail=0; started=0; APID=""
 
+# `ags run` escribe su bundle en $XDG_RUNTIME_DIR/ags.js, el MISMO archivo que lee `gjs -m` en la barra REAL: la de
+# prueba lo pisa. A la real no le afecta (ya lo tiene cargado), pero si la barra real se reinicia sola lo vuelve a
+# generar; aun así un script de pruebas no debe dejar tocado un archivo de la sesión real. Se respalda y se restaura.
+AGSJS="${XDG_RUNTIME_DIR:?}/ags.js"
+[ -e "$AGSJS" ] && cp -p "$AGSJS" "$TMP/ags.js.bak"
+
 expect() { # descripción, esperado, obtenido
     if [ "$2" = "$3" ]; then pass=$((pass + 1)); echo "  ok    $1"; else fail=$((fail + 1)); echo "  FALLO $1 — esperaba [$2], obtuve [$3]"; fi
 }
@@ -33,6 +39,7 @@ cleanup() {
         kill "$APID" 2>/dev/null
     fi
     if [ "$started" = 1 ]; then "$SRC/harness-down.sh" >/dev/null 2>&1; fi
+    [ -e "$TMP/ags.js.bak" ] && cp -p "$TMP/ags.js.bak" "$AGSJS"
     rm -rf "$TMP"
 }
 trap cleanup EXIT
