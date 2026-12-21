@@ -66,7 +66,7 @@ function ClockPill() {
 // ── Workspaces — reactivo via AstalHyprland ───────────────────────────────────
 
 // Primer workspace del bloque de cada monitor (1, 11 o 21), leído una sola vez de las
-// reglas de Hyprland (config/monitors.lua o workspace.conf + hosts/<hostname>). Es la misma fuente que usan
+// reglas de Hyprland (config/monitors.lua + hosts/<hostname>.lua). Es la misma fuente que usan
 // los atajos (lib/workspaces.lua), así la barra y ellos coinciden en cualquier máquina. Un monitor
 // sin regla usa 1-10. Si cambian las reglas (otro perfil de máquina), reiniciar la barra: ags quit.
 const wsStartByMonitor: Record<string, number> = (() => {

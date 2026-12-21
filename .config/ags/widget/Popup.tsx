@@ -27,7 +27,7 @@ import { onCleanup } from "ags"
 //     superficie): el clic, el hover y el tooltip siguen siendo de la píldora, que está debajo.
 //   · Apertura: el popup se desliza hacia abajo desde la píldora (un recorte lo oculta por encima de
 //     su borde inferior, como un cajón que sale de la barra). Cierre: lo hace el compositor con un
-//     fundido (layersOut + fadeLayersOut en animation.conf), sin código aquí.
+//     fundido (layersOut + fadeLayersOut en config/animations.lua), sin código aquí.
 //
 // Uso:  <Popup name="audio-popup" class="AudioPopup" width={340}> …contenido… </Popup>
 //       onClicked={(self) => togglePopup("audio-popup", self)}   // en el módulo de la barra

@@ -6,9 +6,9 @@ import Hyprland from "gi://AstalHyprland"
 // en mosaico ocupan la pantalla entera). Cada monitor muestra u oculta SU barra según cuál sea su workspace
 // activo, de modo que cambiar de workspace (o mover uno a otro monitor) la devuelve o la quita sola.
 //
-// Los gaps, el borde y el redondeo los pone `~/.config/hypr/scripts/toggle-immersive.sh` con reglas de
+// Los gaps, el borde y el redondeo los pone `~/.config/hypr/lib/immersive.lua` con reglas de
 // workspace; este módulo solo se ocupa de la barra. La lista vive aquí en memoria: si AGS se reinicia, las
-// barras vuelven a verse hasta que el script vuelva a enviar la lista (la siguiente vez que se pulse el atajo).
+// barras vuelven a verse hasta que lib/immersive.lua vuelva a enviar la lista (la siguiente vez que se pulse el atajo).
 
 const hypr = Hyprland.get_default()
 let ids = new Set<number>()
