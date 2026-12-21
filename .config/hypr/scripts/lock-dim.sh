@@ -18,12 +18,12 @@
 #
 # Quién lo llama: lock.sh baja el brillo en cuanto el compositor confirma el bloqueo y lo devuelve al
 # desbloquear, al terminar por cualquier motivo y antes de un bloqueo nuevo si quedó algo de uno
-# anterior; autostart.conf lo llama al iniciar Hyprland (si el equipo se apagó o Hyprland murió con
+# anterior; config/autostart.lua lo llama al iniciar Hyprland (si el equipo se apagó o Hyprland murió con
 # la sesión bloqueada, systemd-backlight restaura el nivel bajo en el arranque, pero lo guardado
 # sigue aquí).
 #
 # Cuánto baja: DIM_PERCENT es un porcentaje del brillo actual medido con la misma curva que las teclas
-# de brillo (keybindings.conf: `brightnessctl -e4 -n2`, perceptual, exponente 4). Por defecto 60: el
+# de brillo (config/binds.lua: `brightnessctl -e4 -n2`, perceptual, exponente 4). Por defecto 60: el
 # usuario lo fue ajustando (50 → 75 → 60 el 2026-10-02: el 75, ~32 % de la luz, le seguía pareciendo
 # demasiado brillante). 60 deja ~13 % de la luz, 75 ~32 % y 50 ~6 %; la mitad del valor crudo apenas se
 # notaría. 100 = no tocar el brillo. Para probar otro valor sin editar nada: LOCK_DIM_PERCENT=50 lock.sh

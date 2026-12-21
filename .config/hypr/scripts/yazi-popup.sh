@@ -2,7 +2,7 @@
 # yazi-popup.sh — Super+Y: yazi como popup y, con una segunda pulsación, como ventana fija del workspace.
 #
 #   1.ª pulsación  Abre yazi en una ventana flotante y centrada (clase `yazi-popup`; el tamaño y la posición
-#                  salen de la regla `yazi-popup` de windowrules.conf).
+#                  salen de la regla `yazi-popup` de config/rules.lua).
 #   2.ª pulsación  Con el popup abierto en este workspace, lo CONSERVA: lo pasa a mosaico, con un lugar propio
 #                  entre las demás ventanas, y lo marca con la etiqueta `yazi-kept` para que deje de contar
 #                  como popup temporal. (Super+T lo vuelve a flotar si se quiere.)

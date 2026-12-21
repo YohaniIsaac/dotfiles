@@ -12,11 +12,12 @@ Matugen pone el wallpaper con awww y genera los colores desde los templates de `
 
 | Destino | Cuándo se aplica |
 |---|---|
-| Hyprland (`hypr/colors.conf` y `hypr/colors.lua`) | Al instante (`hyprctl reload`) |
+| Hyprland (`hypr/colors.lua`) | Al instante (`hyprctl reload`, con el hook de la plantilla) |
+| hyprlock (`hypr/colors.conf`) | La próxima vez que se bloquea |
 | Rofi (`rofi/colors.rasi`) | La próxima vez que se abre |
 | AGS (`ags/colors.scss`) | Al reiniciar la barra: `ags quit` (start-bar.sh la relanza) |
 
-Hyprland 0.57 lee la paleta de `colors.lua` y hyprlock sigue leyendo `colors.conf` (hyprlang): son dos plantillas con los mismos colores. Matugen no ejecuta las plantillas ni sus hooks en el orden del `config.toml`, así que cada una recarga Hyprland con su propio hook, justo después de escribir su archivo.
+Hyprland lee la paleta de `colors.lua` y hyprlock la de `colors.conf` (hyprlang): son dos plantillas con los mismos colores. Matugen no ejecuta las plantillas ni sus hooks en el orden del `config.toml`; por eso solo la de Hyprland lleva el hook que recarga, justo después de escribir su archivo.
 
 Esos archivos de colores **no se trackean**: cada máquina genera los suyos según sus wallpapers, y así no cambian en git cada vez que eliges otro.
 

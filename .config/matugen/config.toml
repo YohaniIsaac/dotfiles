@@ -8,12 +8,9 @@ set = true
 [templates.hypr-colors]
 input_path = "~/.config/matugen/templates/hypr-colors.conf"
 output_path = "~/.config/hypr/colors.conf"
-post_hook = "hyprctl reload"
 
-# Hyprland 0.57 lee su paleta de colors.lua (hyprlock sigue con colors.conf). Matugen NO ejecuta las plantillas ni
-# sus hooks en el orden de este archivo (medido en la 4.1.0: cambia entre ejecuciones), así que cada formato recarga
-# con su propio hook, justo después de escribir su archivo. Este solo actúa en una sesión con config Lua: en una con
-# hyprlang el despachador no existe y no hace nada. Cuando ya no haya sesiones con hyprlang, el hook de arriba sobra.
+# Hyprland lee su paleta de colors.lua y se recarga con el hook de esta plantilla. colors.conf es solo de hyprlock,
+# que lo lee cada vez que se lanza: no necesita recarga.
 [templates.hypr-colors-lua]
 input_path = "~/.config/matugen/templates/hypr-colors.lua"
 output_path = "~/.config/hypr/colors.lua"

@@ -1,6 +1,6 @@
 #!/bin/sh
 # image-open ARCHIVO — abre una imagen (SVG, PNG, JPG, WebP, GIF, AVIF, BMP) en una ventana de Brave (--app)
-# que ocupa el workspace (regla `image-open-maximize` de hypr/windowrules.conf: respeta barra y bordes), sin
+# que ocupa el workspace (regla `image-open-maximize` de hypr/config/rules.lua: respeta barra y bordes), sin
 # tocar el navegador abierto. Brave pinta todo lo que es SVG de verdad (foreignObject de Mermaid, CSS,
 # fuentes…), cosa que librsvg/imv no hacen. Las imágenes rasterizadas no se agrandan más allá de su tamaño real.
 #   - Entra ajustado a la ventana.

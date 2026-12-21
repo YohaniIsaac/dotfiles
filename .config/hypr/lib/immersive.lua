@@ -1,8 +1,7 @@
 --- Modo inmersivo por workspace (Super+Shift+F): sin gaps, sombras, esquinas redondeadas ni barra, de modo que las
 --- ventanas en mosaico ocupan el monitor entero. Conserva un borde finísimo (BORDER_PX; 0 = ninguno) solo para ver
 --- cuál tiene el foco: lo pintan las reglas «immersive-frame-*» de config/rules.lua a las ventanas con la etiqueta
---- `immersive`. Siguen siendo mosaico normal (se pueden redimensionar, mover y cerrar). Reemplaza a
---- toggle-immersive.sh.
+--- `immersive`. Siguen siendo mosaico normal (se pueden redimensionar, mover y cerrar).
 ---
 --- Cómo funciona (todo medido en el 0.57.2):
 ---  · Una regla de workspace (gaps 0, grosor del borde, sin esquinas ni sombra). Se FUSIONA con la estática de
@@ -17,9 +16,7 @@
 ---  · Las ventanas que se abren o llegan a un workspace inmersivo toman la etiqueta solas (antes faltaba el color
 ---    por foco hasta la próxima pulsación).
 ---  · Estado: ids de workspace en $XDG_RUNTIME_DIR/hypr-immersive-lua (o en $HYPR_IMMERSIVE_STATE: así las pruebas en
----    un Hyprland anidado no pisan el de la sesión real). No es el archivo del script, `hypr-immersive`: mientras
----    la sesión en marcha use el script, los dos no se pisan. La barra de AGS se oculta con
----    `ags request immersive <ids>`.
+---    un Hyprland anidado no pisan el de la sesión real). La barra de AGS se oculta con `ags request immersive <ids>`.
 
 local immersive = {}
 

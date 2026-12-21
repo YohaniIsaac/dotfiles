@@ -2,8 +2,7 @@
 ---
 --- Cada rol de monitor (ver hosts/) tiene su propio bloque de PER_MONITOR workspaces fijos a él:
 --- rol 1 → 1–10, rol 2 → 11–20, rol 3 → 21–30. `Super + N` va al N-ésimo workspace del bloque del
---- monitor que tiene el foco. Reemplaza a workspace-nav.sh, toggle-main-monitors.sh,
---- init-workspaces.sh y lib-monitors.sh: los roles ya están en memoria, sin preguntarle a hyprctl.
+--- monitor que tiene el foco. Los roles ya están en memoria: no se le pregunta nada a hyprctl.
 
 local host = require("lib.host")
 
@@ -90,7 +89,7 @@ end
 
 --- Pasar al workspace siguiente (+1) o anterior (-1) del bloque del monitor activo, dando la vuelta al llegar al
 --- extremo. Ningún atajo lo usa: es lo que hace la rueda sobre los puntos de workspace de la barra de AGS
---- (`hyprctl eval 'require("lib.workspaces").cycle(1)()'`; reemplaza a `workspace-nav.sh next|prev`).
+--- (`hyprctl eval 'require("lib.workspaces").cycle(1)()'`).
 ---@param step integer
 ---@return fun()
 function workspaces.cycle(step)

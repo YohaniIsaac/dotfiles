@@ -2,7 +2,7 @@
 # binds-list.sh — La lista de atajos de Hyprland en Rofi (Super + /). Lee los atajos que el compositor tiene
 # registrados (`hyprctl binds -j`) y la descripción "Sección: texto" que lleva cada uno en config/binds.lua: no
 # parsea ningún archivo de configuración y muestra siempre lo que de verdad está activo. Los atajos de ratón y
-# las teclas multimedia (XF86…) no se listan. Reemplaza a keybindings.sh (que leía los .conf).
+# las teclas multimedia (XF86…) no se listan.
 #
 #   binds-list.sh          lo muestra en Rofi
 #   binds-list.sh --print  lo imprime (para probarlo sin abrir nada)

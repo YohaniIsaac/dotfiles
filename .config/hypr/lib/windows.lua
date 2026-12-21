@@ -7,7 +7,7 @@ local windows = {}
 local float_all = {}
 
 --- Mover el foco en una dirección sin saltar a otro monitor: si el foco cruzaría de monitor,
---- vuelve a la ventana que lo tenía. Reemplaza a focus-within-monitor.sh.
+--- vuelve a la ventana que lo tenía.
 ---@param direction "left"|"right"|"up"|"down"
 ---@return fun()
 function windows.focus_within_monitor(direction)

@@ -4,7 +4,7 @@ El compositor y lo que gira a su alrededor: atajos, reposo, pantalla de bloqueo 
 
 ## Archivos
 
-Hyprland 0.57 solo lee `hyprland.lua`, que hace `require` de los módulos de `~/.config/hypr/` en orden. Los `.conf` de esta carpeta que no son de hyprlock ni de hypridle (`hyprland.conf`, `keybindings.conf`…) son de la 0.56 y se borran al cerrar la migración.
+Hyprland 0.57 solo lee `hyprland.lua`, que hace `require` de los módulos de `~/.config/hypr/` en orden. Los `.conf` que quedan en esta carpeta son de otros programas (hyprlock, hypridle) y hablan hyprlang.
 
 | Ruta | Qué hay |
 |---|---|
@@ -23,10 +23,10 @@ Para probar un cambio sin tocar la sesión: `~/.config/dotfiles/.claude/lock-har
 
 | Script | Qué hace |
 |---|---|
-| `machine-setup.sh` | Prepara lo propio de cada máquina que no está en git: los colores por defecto de Matugen (y, con hyprlang, el enlace `host.conf`). Lo llaman `install.sh` y el autostart |
+| `machine-setup.sh` | Prepara lo propio de cada máquina que no está en git: los colores por defecto de Matugen. Lo llaman `install.sh` y el autostart |
 | `start-bar.sh` | Lanza la barra de AGS de forma segura al iniciar sesión ([Barra](../ags/README.md)) |
 | `lock.sh`, `lock-info.sh`, `lock-dim.sh`, `lock-font.sh` | Pantalla de bloqueo: bloqueo sin zombis, sus datos, el brillo y las tipografías ([LOCKSCREEN.md](LOCKSCREEN.md)) |
-| `dpms.sh` | Enciende y apaga las pantallas para hypridle, con la sintaxis de Lua y, si el compositor es el 0.56, la de hyprlang |
+| `dpms.sh` | Enciende y apaga las pantallas para hypridle |
 | `restore-wallpaper.sh` | Arranca `awww` y pone el último wallpaper elegido |
 | `wallpaperSelect.sh`, `color-swatch.py` | El selector de wallpaper y colores con Matugen (`Super + W`) |
 | `binds-list.sh` | Muestra la lista de atajos (`Super + /`): lee los atajos registrados en el compositor (`hyprctl binds -j`) con la descripción de cada uno en `config/binds.lua`. `--print` la imprime |
