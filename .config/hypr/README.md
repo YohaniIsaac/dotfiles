@@ -87,7 +87,6 @@ Para probar un cambio sin tocar la sesión: `~/.config/dotfiles/.claude/lock-har
 | `Print` / `Super + Print` | Captura completa / de región (en `~/Pictures/Screenshots/`, que el atajo crea si falta) |
 | `Super + Shift + rueda` / `Super + Shift + Z` | Zoom / restablecer zoom |
 | Teclas multimedia | Volumen, brillo y reproducción (Spotify tiene prioridad) |
-| `Caps Lock` mantenido + `h/j/k/l` | Scroll (Kanata) |
 
 ## Reposo y bloqueo
 

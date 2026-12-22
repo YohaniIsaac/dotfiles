@@ -369,13 +369,3 @@ roles = { "HDMI-A-1", "eDP-1" },   -- 1.º: workspaces 1–10 y Super + F1 · 2.
 ```
 
 Para una máquina nueva, copia `hosts/default.lua` como `hosts/<hostname>.lua` y ajústalo (Hyprland se recarga al guardar). Si el hostname no coincide con ningún perfil, escribe el nombre del perfil en `~/.config/hypr/host`. Detalles en [Varias máquinas](MACHINES.md#varias-máquinas).
-
----
-
-### 25. Kanata (scroll con el teclado)
-
-```bash
-bash ~/.config/kanata/setup.sh
-```
-
-El script instala la regla udev y la carga de `uinput`, crea el grupo, agrega tu usuario y habilita `kanata.service`. **Reinicia** después: el servicio no puede abrir `/dev/uinput` hasta entonces. Cómo funciona, cómo lanzarlo a mano sin reiniciar y qué hacer si una tecla deja de funcionar: [README de Kanata](../kanata/README.md).

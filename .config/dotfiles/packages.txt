@@ -47,9 +47,6 @@ libastal-network-git
 libastal-battery-git
 libastal-mpris-git
 
-# --- Keyboard remapping ---
-kanata-bin
-
 # --- Wallpaper & Theming ---
 awww
 waypaper

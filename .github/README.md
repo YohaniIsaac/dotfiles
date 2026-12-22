@@ -19,7 +19,6 @@ Este README es solo el índice. Cada herramienta documenta lo suyo en su carpeta
 | Idle | Hypridle (apaga pantallas, sin auto-suspend) | [Reposo y bloqueo](../.config/hypr/README.md#reposo-y-bloqueo) |
 | Fondo de pantalla | awww | — |
 | Temas dinámicos | Matugen (Material You) | [Matugen](../.config/matugen/README.md) |
-| Remapeo de teclado | Kanata | [Kanata](../.config/kanata/README.md) |
 | Display Manager | SDDM | — |
 
 ## Empezar
@@ -33,7 +32,7 @@ dotfiles checkout          # si choca con archivos que ya existen, la guía dice
 bash ~/.config/dotfiles/install.sh
 ```
 
-Para instalar Arch desde la ISO, con todos los pasos y sus porqués, y para lo que `install.sh` no hace (submódulo de Neovim, SSH, wallpapers, monitores, Kanata): la [guía de instalación](../.config/dotfiles/INSTALL.md).
+Para instalar Arch desde la ISO, con todos los pasos y sus porqués, y para lo que `install.sh` no hace (submódulo de Neovim, SSH, wallpapers, monitores): la [guía de instalación](../.config/dotfiles/INSTALL.md).
 
 ## Documentación
 
@@ -48,7 +47,6 @@ Para instalar Arch desde la ISO, con todos los pasos y sus porqués, y para lo q
 | Pantalla de bloqueo: diseño, brillo, clima, tipografías | [`.config/hypr/LOCKSCREEN.md`](../.config/hypr/LOCKSCREEN.md) |
 | Barra y popups de Spotify, audio y red | [`.config/ags/README.md`](../.config/ags/README.md) |
 | Colores dinámicos a partir del wallpaper | [`.config/matugen/README.md`](../.config/matugen/README.md) |
-| Remapeo de teclado (Caps Lock + `hjkl` = scroll) | [`.config/kanata/README.md`](../.config/kanata/README.md) |
 | Celular de pruebas con el táctil roto, por scrcpy (`cel`) | [`.local/share/cel/README.md`](../.local/share/cel/README.md) |
 | Neovim: plugins y atajos | [README de Neovim](https://github.com/YohaniIsaac/nvim#readme) (repo propio, submódulo en `.config/nvim`) |
 
@@ -67,13 +65,11 @@ Para instalar Arch desde la ISO, con todos los pasos y sus porqués, y para lo q
 │   │   ├── install.sh         # Instala packages.txt (ejecutar tras clonar)
 │   │   └── .claude/           # Contexto y herramientas para Claude Code (CLAUDE.md, referencias, arnés de pruebas)
 │   ├── hypr/                  # Hyprland, hyprlock, hypridle, scripts y monitores por máquina (hosts/)
-│   ├── kanata/                # Remapeo de teclado
 │   ├── kitty/                 # Terminal
 │   ├── matugen/               # Colores dinámicos (Material You)
 │   ├── nvim/                  # Neovim (submódulo git)
-│   ├── ranger/rc.conf         # File manager TUI (solo los cambios sobre el default)
 │   ├── rofi/                  # Launcher y temas
-│   ├── systemd/user/          # kanata.service, adb.service y claude-warmup.{service,timer}
+│   ├── systemd/user/          # adb.service y claude-warmup.{service,timer}
 │   └── starship.toml          # Prompt de shell
 ├── .local/bin/                # hypr-generate-colors-wallpapers, joulescope, cel, claude-warmup
 ├── .local/share/cel/          # Fuentes de cel (celular de pruebas por scrcpy); el binario touchgrab se compila en cada máquina

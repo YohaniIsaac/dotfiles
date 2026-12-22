@@ -87,7 +87,7 @@
 .config/dconf/
 .config/go/
 .config/pulse/
-# systemd/user: SÍ se trackean las unidades propias (kanata.service, adb.service). No los enlaces *.wants/
+# systemd/user: SÍ se trackean las unidades propias (adb.service, claude-warmup). No los enlaces *.wants/
 # (los crea `systemctl enable`) ni lo que es de esta máquina (el timer de Forgejo usa ~/forgejo-local-runner)
 .config/systemd/user/*.wants/
 .config/systemd/user/forgejo-runner-cache-wipe.*
