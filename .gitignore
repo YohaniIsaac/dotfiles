@@ -61,6 +61,7 @@
 .android/
 .cargo/
 .gradle/
+.m2/
 .java/
 .joulescope/
 .TranslationPlugin/
