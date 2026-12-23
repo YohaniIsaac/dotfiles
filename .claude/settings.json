@@ -3,6 +3,7 @@
     "DISABLE_AUTO_COMPACT": "1"
   },
   "model": "sonnet",
+  "outputStyle": "explicacion-de-codigo",
   "disableClaudeAiConnectors": true,
   "skillOverrides": {
     "anthropic-skills:docs": "off",
